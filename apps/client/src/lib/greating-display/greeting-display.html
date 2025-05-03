@@ -1,0 +1,20 @@
+<div class="greeting-container">
+  <h2>Greeting from tRPC Backend:</h2>
+
+  <!-- Show loading indicator -->
+  <p *ngIf="isLoading">Loading...</p>
+
+  <!-- Show error message -->
+  <p *ngIf="hasError && !isLoading" class="error">{{ greetingMessage }}</p>
+
+  <!-- Show the actual greeting -->
+  <p *ngIf="!isLoading && !hasError" class="success">{{ greetingMessage }}</p>
+
+  <!-- Optional: Add a button to refetch -->
+  <button (click)="fetchGreeting()" [disabled]="isLoading">
+    Refetch Greeting
+  </button>
+  <button (click)="fetchGreeting('Angular User')" [disabled]="isLoading">
+    Greet 'Angular User'
+  </button>
+</div>

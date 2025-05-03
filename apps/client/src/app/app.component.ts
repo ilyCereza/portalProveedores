@@ -1,13 +1,11 @@
+import { GreetingDisplayComponent } from '../lib/greating-display/greeting-display';
 import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { NxWelcomeComponent } from './nx-welcome.component';
 
 @Component({
-  imports: [NxWelcomeComponent, RouterModule],
-  selector: 'app-root',
+  standalone: true,
+  imports: [GreetingDisplayComponent],
+  selector: 'app-root', // Make sure this matches your project's root selector
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css',
+  styleUrls: ['./app.component.css'],
 })
-export class AppComponent {
-  title = 'client';
-}
+export class AppComponent {}
