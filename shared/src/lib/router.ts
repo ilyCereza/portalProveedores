@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { publicProcedure, router } from './trpc'; // Import helpers
 
-const procedures = {
+const general = {
   getGreeting: publicProcedure
     .input(z.object({ name: z.string().optional() }).optional())
     .query(({ input }) => {
       console.log('Received input:', input);
       return `Hello, ${input?.name ?? 'World'}! From tRPC library`;
-    }),
+      }),
 
   addPost: publicProcedure
     .input(z.object({ title: z.string(), content: z.string() }))
@@ -17,6 +17,13 @@ const procedures = {
     }),
 };
 
-export const appRouter = router(procedures);
+
+
+export const appRouter = router({
+  procedures: {
+    ...general,
+  }
+  
+});
 
 export type AppRouter = typeof appRouter;
