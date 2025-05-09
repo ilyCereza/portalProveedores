@@ -7,8 +7,7 @@ import { RouterLink } from '@angular/router';
   imports: [ComponentsModule,
     RouterLink
   ],
-  templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  templateUrl: './login.component.html'
 })
 export class LoginComponent {
 

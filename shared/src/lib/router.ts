@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { publicProcedure, router } from './trpc'; // Import helpers
+import { userProcedures } from './procedures/usersProcedures';
 
 const general = {
   getGreeting: publicProcedure
@@ -17,13 +18,11 @@ const general = {
     }),
 };
 
-
-
 export const appRouter = router({
   procedures: {
     ...general,
-  }
-  
+    ...userProcedures
+  }  
 });
 
 export type AppRouter = typeof appRouter;
