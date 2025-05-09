@@ -6,8 +6,7 @@ import { ComponentsModule } from '../../components/components.module';
   imports: [
     ComponentsModule
   ],
-  templateUrl: './mail-token.component.html',
-  styleUrl: './mail-token.component.css'
+  templateUrl: './mail-token.component.html'
 })
 export class MailTokenComponent {
 

@@ -7,8 +7,7 @@ import { RouterLink } from '@angular/router';
   imports: [ComponentsModule,
     RouterLink
   ],
-  templateUrl: './recover-password.component.html',
-  styleUrl: './recover-password.component.css'
+  templateUrl: './recover-password.component.html'
 })
 export class RecoverPasswordComponent {
 

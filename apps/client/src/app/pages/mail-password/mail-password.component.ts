@@ -6,8 +6,7 @@ import { ComponentsModule } from '../../components/components.module';
   imports: [
     ComponentsModule
   ],
-  templateUrl: './mail-password.component.html',
-  styleUrl: './mail-password.component.css'
+  templateUrl: './mail-password.component.html'
 })
 export class MailPasswordComponent {
 
