@@ -6,8 +6,7 @@ import { RouterModule } from '@angular/router';
 @Component({
   selector: 'app-register',
   imports: [RouterModule, ComponentsModule],
-  templateUrl: './register.component.html',
-  styleUrl: './register.component.css'
+  templateUrl: './register.component.html'
 })
 export class RegisterComponent {
 
