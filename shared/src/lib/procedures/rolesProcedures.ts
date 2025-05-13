@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { publicProcedure } from './../trpc';
 import { prisma } from './../prisma';
 
-export const userProcedures = {
+export const rolesProcedures = {
     insertRole: publicProcedure
     .input(
         z.object({

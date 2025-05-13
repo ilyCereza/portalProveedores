@@ -13,7 +13,7 @@
 
             <app-title>Registro</app-title>
 
-            <div class="flex flex-wrap gap-5 mt-5 justify-center">
+            <form class="flex flex-wrap gap-5 mt-5 justify-center" [formGroup]="registerForm" (ngSubmit)="registerUser()">
 
                 <div class="w-full">
                     <app-text>Correo electronico</app-text>
@@ -32,7 +32,7 @@
                             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
                           </g>
                         </svg>
-                        <input type="email" placeholder="Correo" required />
+                        <input type="email" placeholder="Correo" required  formControlName="email"/>
                       </label>
                       <div class="validator-hint hidden">Ingresa una direccion de correo valida</div>
                     </section>
@@ -64,6 +64,7 @@
                           minlength="8"
                           pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
                           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
+                          formControlName="password"
                         />
                       </label>
                       <p class="validator-hint hidden">
@@ -100,6 +101,7 @@
                           minlength="8"
                           pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
                           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
+                          formControlName="confirmPassword"
                         />
                       </label>
                       <p class="validator-hint hidden">
@@ -110,11 +112,15 @@
                     
                 </div>
 
-                <app-button class="w-full" routerLink="/mailToken">Continuar</app-button>
+                <app-button class="w-full" [type]="'submit'">Continuar</app-button>
                 
                 <app-link routerLink="/login">Iniciar sesion</app-link>
 
-            </div>    
+            </form>    
+
+              <button (click)="createRol()">Crear rol</button>
+
+              <button (click)="findUsers()">Users</button>
 
         </article>
 

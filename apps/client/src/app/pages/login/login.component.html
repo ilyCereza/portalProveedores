@@ -13,7 +13,7 @@
 
             <app-title>Inicio de sesion</app-title>
 
-            <div class="flex flex-wrap gap-5 mt-5 justify-center">
+            <form class="flex flex-wrap gap-5 mt-5 justify-center" [formGroup]="loginForm" (ngSubmit)="tryLogin()">
     
 
                 <div class="w-full">
@@ -33,7 +33,7 @@
                             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
                           </g>
                         </svg>
-                        <input type="email" placeholder="Correo" required />
+                        <input type="email" placeholder="Correo" required formControlName="email"/>
                       </label>
                       <div class="validator-hint hidden">Ingresa una direccion de correo valida</div>
                     </section>
@@ -66,7 +66,8 @@
                           minlength="8"
                           pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
                           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
-                        />
+                          formControlName="password"
+                          />
                       </label>
                       <p class="validator-hint hidden">
                         Debe contener mas de 8 caracteres, incluyendo
@@ -79,12 +80,12 @@
 
                 <app-link class="w-full" routerLink="/recoverPassword">Haz olvidado tu contraseña?</app-link>
 
-                <app-button class="w-full" routerLink="/mailToken">Continuar</app-button>
+                <app-button class="w-full" [type]="'submit'">Continuar</app-button>
 
                 <app-link routerLink="/register">
                     Registrate
                 </app-link>
-            </div>    
+              </form>    
 
         </article>
 

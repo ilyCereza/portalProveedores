@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { publicProcedure, router } from './trpc'; // Import helpers
 import { userProcedures } from './procedures/usersProcedures';
+import { rolesProcedures } from './procedures/rolesProcedures';
 
 const general = {
   getGreeting: publicProcedure
@@ -21,7 +22,8 @@ const general = {
 export const appRouter = router({
   procedures: {
     ...general,
-    ...userProcedures
+    ...userProcedures,
+    ...rolesProcedures
   }  
 });
 

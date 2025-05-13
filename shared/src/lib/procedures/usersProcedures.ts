@@ -4,10 +4,13 @@ import { prisma } from './../prisma';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
+
 export const userProcedures = {
   findAllUsers: publicProcedure
-  .query(() => {
-    prisma.users.findMany();
+  .query(async () => {
+    const users = await prisma.users.findMany();
+
+    return users;
   }),  
 
   insertUser: publicProcedure
@@ -15,23 +18,33 @@ export const userProcedures = {
     z.object({
         id_role: z.number(),
         email: z.string(),
-        password: z.string(),
+        password: z.string()
     })
   )
   .mutation(
     async ({ input }) => {
+        const expiredDate = new Date(Date.now() + 1000 * 60 * 60 * 24);
+        const activationToken = await crypto.randomBytes(32).toString('hex');
 
         const user = await prisma.users.create({
             data: {
                 id_role: input.id_role,
                 email: input.email,
                 password: await bcrypt.hash(input.password, 10),
-                activation_token: crypto.randomBytes(32).toString('hex'),
-                expires_at: new Date(Date.now() + 1000 * 60 * 60 * 24)
+                activation_token: activationToken,
+                expires_at: expiredDate
             }
-        })
+        });
 
         console.log(user);
+
+        const url = 'http://localhost:4200/verifyAccount';
+
+        const activationUrl = `${url}?activation_token=${encodeURIComponent(activationToken)}`;
+
+        console.log(activationUrl);
+ 
+        return true;
     }
   ),
 
@@ -44,32 +57,47 @@ export const userProcedures = {
   .mutation(
     async ({input}) => {
         
-        const user = await prisma.users.findFirst({
+        const user = await prisma.users.findUnique({
             where: { 
-                activation_token: input.token
+                activation_token: input.token,
             }
         })
 
-        if (!user || user.expires_at == null) {
-            throw new Error('Token inválido');
+        console.log("Inicio -------");
+        console.log(user);
+
+        if (!user) {
+            throw new Error('Token invalido');
         }else{
-            if (user.expires_at < new Date()) {
-                throw new Error('Token expirado');
+            
+            if(user.expires_at == null){
+            
+                throw new Error('Usuario inválido');
+            
+            }else{
+
+                if (user.expires_at < new Date()) {
+                    throw new Error('Token expirado');
+                }
+
             }
         }
 
-        await prisma.users.update({
+        const newUser = await prisma.users.update({
             where: {
                 id: user.id
             },
             data: {
-                verified: true
+                verified: true,
+                activation_token: null,
+                expires_at: null
             }
         });
 
-        console.log(user);
+        console.log("Usuario ---------------------");
+        console.log(newUser);
         
-        return { message: 'Cuenta activada con exito'}
+        return true
     }
   ),
 
@@ -97,6 +125,93 @@ export const userProcedures = {
         }
 
         return true;
+    }
+  ),
+
+  recoverPassword: publicProcedure
+  .input(
+    z.object({
+        email: z.string()
+    })
+  )
+  .mutation(
+    async ({input}) => {
+        console.log("a");
+    
+        const user = await prisma.users.findUnique({
+            where: { 
+                email: input.email,
+                verified: true
+            }
+        })
+
+        if(!user){
+            throw new Error("Usuario no encontrado");
+        }
+
+        const expiredDate = new Date(Date.now() + 1000 * 60 * 60 * 24);
+        const recoveryToken = await crypto.randomBytes(32).toString('hex');
+
+        const updateUser = await prisma.users.update({
+            where: {
+                id: user.id
+            },
+            data: {
+                expires_at: expiredDate,
+                recovery_token: recoveryToken
+            }
+        });
+
+        console.log(updateUser);
+
+        const url = 'http://localhost:4200/verifyToken';
+
+        const activationUrl = `${url}?recovery_token=${encodeURIComponent(recoveryToken)}`;
+
+        console.log(activationUrl);
+
+        return true;
+    }
+  ),
+
+  changePassword: publicProcedure
+  .input(
+    z.object({
+        token: z.string(),
+        password: z.string()
+    })
+  )
+  .mutation(
+    async ({input}) => {
+        console.log("Alo");
+
+        const user = await prisma.users.findFirst({
+            where:{
+                recovery_token: input.token
+            }
+        });
+
+        if(!user){
+            throw new Error("Usuario no encontrado");
+        }
+
+        const updateUser = await prisma.users.update({
+            where:{
+                id: user.id
+            },
+            data:{
+                recovery_token: null,
+                expires_at: null,
+                password: await bcrypt.hash(input.password, 10)
+            }
+        });
+
+        if(!updateUser){
+            throw new Error("Error al actualizar");
+        }
+
+        return true;
+        
     }
   )
 
