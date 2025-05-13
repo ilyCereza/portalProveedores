@@ -12,17 +12,15 @@ import { VerifyTokenComponent } from './pages/verify-token/verify-token.componen
 import { VerifyAccountComponent } from './pages/verify-account/verify-account.component';
 
 export const appRoutes: Route[] = [
-    {path: '', redirectTo: 'login', pathMatch: 'full' },
-    {path: 'register', component: RegisterComponent},
-    {path: 'login', component: LoginComponent},
-    {path: 'recoverPassword', component: RecoverPasswordComponent},
-    {path: 'home', component: HomeComponent},
-    {path: 'about-us', component: AboutUsComponent},
-    {path: 'provider', component: ProviderComponent},
-    {path: 'mailPassword', component: MailPasswordComponent},
-    {path: 'mailToken', component: MailTokenComponent},
-    {path: 'verifyToken', component: VerifyTokenComponent},
-    {path: 'changePassword', component: ChangePasswordComponent},
-    {path: 'verifyAccount', component: VerifyAccountComponent}
-
+  { path: '', component: HomeComponent },
+  { path: 'register', component: RegisterComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'recoverPassword', component: RecoverPasswordComponent },
+  { path: 'about-us', component: AboutUsComponent },
+  { path: 'provider', component: ProviderComponent },
+  { path: 'mailPassword', component: MailPasswordComponent },
+  { path: 'mailToken', component: MailTokenComponent },
+  { path: 'verifyToken', component: VerifyTokenComponent },
+  { path: 'changePassword', component: ChangePasswordComponent },
+  { path: 'verifyAccount', component: VerifyAccountComponent },
 ];
