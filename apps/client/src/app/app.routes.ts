@@ -4,6 +4,7 @@ import { LoginComponent } from './pages/login/login.component';
 import { RecoverPasswordComponent } from './pages/recover-password/recover-password.component';
 import { HomeComponent } from './pages/home/home.component';
 import { AboutUsComponent } from './pages/about-us/about-us.component';
+import { ProviderComponent } from './pages/provider/provider.component';
 import { MailPasswordComponent } from './pages/mail-password/mail-password.component';
 import { MailTokenComponent } from './pages/mail-token/mail-token.component';
 import { ChangePasswordComponent } from './pages/change-password/change-password.component';
@@ -17,6 +18,7 @@ export const appRoutes: Route[] = [
     {path: 'recoverPassword', component: RecoverPasswordComponent},
     {path: 'home', component: HomeComponent},
     {path: 'about-us', component: AboutUsComponent},
+    {path: 'provider', component: ProviderComponent},
     {path: 'mailPassword', component: MailPasswordComponent},
     {path: 'mailToken', component: MailTokenComponent},
     {path: 'verifyToken', component: VerifyTokenComponent},
