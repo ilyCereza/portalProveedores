@@ -8,6 +8,7 @@ import { MailPasswordComponent } from './pages/mail-password/mail-password.compo
 import { MailTokenComponent } from './pages/mail-token/mail-token.component';
 import { ChangePasswordComponent } from './pages/change-password/change-password.component';
 import { VerifyTokenComponent } from './pages/verify-token/verify-token.component';
+import { VerifyAccountComponent } from './pages/verify-account/verify-account.component';
 
 export const appRoutes: Route[] = [
     {path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -15,10 +16,11 @@ export const appRoutes: Route[] = [
     {path: 'login', component: LoginComponent},
     {path: 'recoverPassword', component: RecoverPasswordComponent},
     {path: 'home', component: HomeComponent},
-    {path: 'about-us', component: AboutUsComponent}
+    {path: 'about-us', component: AboutUsComponent},
     {path: 'mailPassword', component: MailPasswordComponent},
     {path: 'mailToken', component: MailTokenComponent},
     {path: 'verifyToken', component: VerifyTokenComponent},
-    {path: 'changePassword', component: ChangePasswordComponent}
+    {path: 'changePassword', component: ChangePasswordComponent},
+    {path: 'verifyAccount', component: VerifyAccountComponent}
 
 ];
