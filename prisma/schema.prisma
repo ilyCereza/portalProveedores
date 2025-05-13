@@ -43,17 +43,18 @@ model Providers{
 model Users {
   id  Int @id @default(autoincrement())
   roles Roles @relation(fields: [id_role], references: [id])
-  id_role Int @unique 
+  id_role Int
   email String @unique
   password String
-  activation_token String?
+  activation_token String? @unique
   recovery_token String?
+  expires_at DateTime?
   verified Boolean @default(false)
   created_at DateTime @default(now())
   updated_at DateTime? 
   deleted_at DateTime?
-  providers Providers @relation(fields: [id_provider], references: [id])
-  id_provider Int
+  providers Providers? @relation(fields: [id_provider], references: [id])
+  id_provider Int?
 }
 
 enum Status {

@@ -1,0 +1,120 @@
+<main class="bg-secondary-content p-0 m-0 w-full h-full min-w-full">
+
+    <div class="bg-primary-content h-2/6 w-full lg:h-full lg:w-2/6 absolute md:right-0">
+    </div>
+
+    <section class="w-full h-screen relative p-5 lg:flex lg:flex-row-reverse lg:justify-center lg:items-center lg:gap-5">
+
+        <div class="w-full mt-11 mb-5 flex justify-center lg:w-3/6">
+            <img src="heroLogin.png" alt="" class="w-lg h-full lg:w-xl">
+        </div>
+
+        <article class="lg:w-2/6 ">
+
+            <app-title>Recupera tu contraseña</app-title>
+
+            <div class="flex flex-wrap gap-5 mt-5 justify-center">
+    
+                <app-text>
+                    {{state}}
+                </app-text>
+
+                <form class="flex flex-wrap gap-5 mt-5 justify-center" *ngIf="verified" [formGroup]="recoveryForm" (ngSubmit)="verifyToken()">
+
+
+                <div class="w-full">
+                    <app-text>Contraseña</app-text>
+                  
+                    <section>
+                      <label class="input w-full validator">
+                        <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <g
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                            stroke-width="2.5"
+                            fill="none"
+                            stroke="currentColor"
+                          >
+                            <path
+                              d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+                            ></path>
+                            <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                          </g>
+                        </svg>
+                        <input
+                          type="password"
+                          required
+                          placeholder="Contraseña"
+                          minlength="8"
+                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                          title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
+                          formControlName="password"
+                        />
+                      </label>
+                      <p class="validator-hint hidden">
+                        Debe contener mas de 8 caracteres, incluyendo
+                        <br />Al menos un numero <br />Una letra minuscula <br />Una letra mayuscula
+                      </p>
+                    </section>
+                    
+                </div>
+
+                <div class="w-full">
+                    <app-text>Contraseña</app-text>
+                  
+                    <section>
+                      <label class="input w-full validator">
+                        <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <g
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                            stroke-width="2.5"
+                            fill="none"
+                            stroke="currentColor"
+                          >
+                            <path
+                              d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+                            ></path>
+                            <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                          </g>
+                        </svg>
+                        <input
+                          type="password"
+                          required
+                          placeholder="Confirmar contraseña"
+                          minlength="8"
+                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                          title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
+                          formControlName="confirmPassword"
+                        />
+                      </label>
+                      <p class="validator-hint hidden">
+                        Debe contener mas de 8 caracteres, incluyendo
+                        <br />Al menos un numero <br />Una letra minuscula <br />Una letra mayuscula
+                      </p>
+                    </section>
+                    
+                </div>
+
+                <app-button class="w-full" [type]="'submit'">Continuar</app-button>
+                
+                <app-link routerLink="/login">Iniciar sesion</app-link>
+
+            </form>            
+                
+
+                <app-button (click)="verifyToken()" *ngIf="!verified" class="w-full" >
+                    Continuar
+                </app-button>
+
+                <app-link class="w-full text-center" *ngIf="!verified" routerLink="/login">
+                    Iniciar sesion
+                </app-link>
+
+            </div>    
+
+        </article>
+
+    </section>
+
+</main>

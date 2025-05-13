@@ -13,26 +13,114 @@
 
             <app-title>Registro</app-title>
 
-            <div class="flex flex-wrap gap-5 mt-5 justify-center">
-    
-                <app-input-email class="w-full" placeholder="Correo">
+            <form class="flex flex-wrap gap-5 mt-5 justify-center" [formGroup]="registerForm" (ngSubmit)="registerUser()">
+
+                <div class="w-full">
                     <app-text>Correo electronico</app-text>
-                </app-input-email>
-    
-                <app-input-password class="w-full" placeholder="Contraseña">
-                    <app-text>Contraseña</app-text>
-                </app-input-password>
-    
-                <app-input-password [pattern]="''" class="w-full" placeholder="Confirmar contraseña">
-                    <app-text>Confirmar contraseña</app-text>
-                </app-input-password>
-    
-                <div class="w-full flex justify-center">
-                    <app-button class="w-full">Continuar</app-button>
+                    
+                    <section class="w-full flex flex-wrap justify-center">
+                      <label class="input validator w-full">
+                        <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <g
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                            stroke-width="2.5"
+                            fill="none"
+                            stroke="currentColor"
+                          >
+                            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                          </g>
+                        </svg>
+                        <input type="email" placeholder="Correo" required  formControlName="email"/>
+                      </label>
+                      <div class="validator-hint hidden">Ingresa una direccion de correo valida</div>
+                    </section>
                 </div>
-    
-                <app-text><a routerLink="/login" class="underline text-primary">Iniciar sesion</a></app-text>
-            </div>    
+
+                <div class="w-full">
+                    <app-text>Contraseña</app-text>
+                  
+                    <section>
+                      <label class="input w-full validator">
+                        <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <g
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                            stroke-width="2.5"
+                            fill="none"
+                            stroke="currentColor"
+                          >
+                            <path
+                              d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+                            ></path>
+                            <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                          </g>
+                        </svg>
+                        <input
+                          type="password"
+                          required
+                          placeholder="Contraseña"
+                          minlength="8"
+                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                          title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
+                          formControlName="password"
+                        />
+                      </label>
+                      <p class="validator-hint hidden">
+                        Debe contener mas de 8 caracteres, incluyendo
+                        <br />Al menos un numero <br />Una letra minuscula <br />Una letra mayuscula
+                      </p>
+                    </section>
+                    
+                </div>
+
+                <div class="w-full">
+                    <app-text>Contraseña</app-text>
+                  
+                    <section>
+                      <label class="input w-full validator">
+                        <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                          <g
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                            stroke-width="2.5"
+                            fill="none"
+                            stroke="currentColor"
+                          >
+                            <path
+                              d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+                            ></path>
+                            <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                          </g>
+                        </svg>
+                        <input
+                          type="password"
+                          required
+                          placeholder="Confirmar contraseña"
+                          minlength="8"
+                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                          title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
+                          formControlName="confirmPassword"
+                        />
+                      </label>
+                      <p class="validator-hint hidden">
+                        Debe contener mas de 8 caracteres, incluyendo
+                        <br />Al menos un numero <br />Una letra minuscula <br />Una letra mayuscula
+                      </p>
+                    </section>
+                    
+                </div>
+
+                <app-button class="w-full" [type]="'submit'">Continuar</app-button>
+                
+                <app-link routerLink="/login">Iniciar sesion</app-link>
+
+            </form>    
+
+              <button (click)="createRol()">Crear rol</button>
+
+              <button (click)="findUsers()">Users</button>
 
         </article>
 
