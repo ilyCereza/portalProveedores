@@ -11,23 +11,36 @@
     <span><i class='bx bx-map'></i> Orizaba</span>
   </div>
 
+
+
   <!-- Navbar -->
   <nav class="bg-base-100 px-6 py-4 shadow-md sticky top-0 z-50">
-    <div class="flex justify-between items-center">
-      <div class="text-lg font-bold text-success">PORTAL DE PROVEEDORES</div>
-      <button id="menu-btn" class="md:hidden text-2xl text-success focus:outline-none">☰</button>
-    </div>
-    <div id="menu" class="mt-4 md:mt-0 hidden md:flex md:items-center md:justify-between">
-      <ul class="flex flex-col md:flex-row md:space-x-6 text-sm font-medium">
-        <li class="text-success border-b-2 border-success md:border-none">INICIO</li>
-        <li class="hover:text-success cursor-pointer">NOSOTROS</li>
-        <li class="hover:text-success cursor-pointer">SERVICIOS</li>
-        <li class="hover:text-success cursor-pointer">BLOG</li>
-        <li class="hover:text-success cursor-pointer">CONTACTO</li>
-      </ul>
-      <a href="#" class="mt-4 md:mt-0 bg-primary text-base-100 font-semibold px-4 py-2 rounded hover:bg-primary-content">REGISTRO GRATIS</a>
-    </div>
-  </nav>
+  <div class="flex justify-between items-center">
+    <div class="text-lg font-bold text-success">PORTAL DE PROVEEDORES</div>
+    <button id="menu-btn" class="md:hidden text-2xl text-success focus:outline-none">☰</button>
+  </div>
+
+  <div id="menu" class="mt-4 md:mt-0 hidden md:flex md:items-center md:justify-between">
+    <ul class="flex flex-col md:flex-row md:space-x-6 text-sm font-medium">
+      <li *ngFor="let item of navItems">
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="text-success border-b-2 border-success"
+          class="hover:text-success cursor-pointer"
+        >
+          {{ item.label }}
+        </a>
+      </li>
+    </ul>
+    <a
+      [routerLink]="registerPath"
+      class="mt-4 md:mt-0 bg-primary text-base-100 font-semibold px-4 py-2 rounded hover:bg-primary-content"
+    >
+      REGISTRO GRATIS
+    </a>
+  </div>
+</nav>
+
 
   <!-- Hero -->
   <section class="relative bg-cover bg-center h-[500px]" style="background-image: url('https://img.freepik.com/foto-gratis/concepto-transporte-logistica-envio_53876-124403.jpg');">
