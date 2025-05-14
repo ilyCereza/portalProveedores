@@ -20,6 +20,7 @@ export class VerifyTokenComponent implements OnInit{
   token = "";
   state = "Haz click en el boton";
   verified = false;
+  passwordChanged = false;
 
   recoveryForm = new FormGroup({
     password: new FormControl('', Validators.required),
@@ -32,11 +33,25 @@ export class VerifyTokenComponent implements OnInit{
   ) {}
 
   ngOnInit() {
-    this.token = this.route.snapshot.queryParamMap.get('recovery_token') || "asd";
+    this.token = this.route.snapshot.queryParamMap.get('recovery_token') || "";
   }
 
   async verifyToken(){
-    console.log("Triying to send token");
+    console.log("Checking token");
+    
+    try {
+      const request = await this.trpc.client.procedures.verifyRecoveryToken.mutate({token: this.token});  
+    
+      this.verified = request;
+      this.state = "Ingresa tu nueva contraseña"
+    
+    } catch (error) {
+        console.log(error);
+    }    
+  }
+
+  async changePassword(){
+
     const formData = this.recoveryForm.value;
 
     if(formData.password && formData.confirmPassword){
@@ -47,13 +62,12 @@ export class VerifyTokenComponent implements OnInit{
         });
         console.log(request);
 
-        if(request == true){
-          this.verified = true;
-        }
+        this.passwordChanged = request;
       } catch (error) {
         console.log(error);
       }
     }
+
   }
 
 }

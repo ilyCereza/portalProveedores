@@ -19,7 +19,7 @@
                     {{state}}
                 </app-text>
 
-                <form class="flex flex-wrap gap-5 mt-5 justify-center" *ngIf="verified" [formGroup]="recoveryForm" (ngSubmit)="verifyToken()">
+                <form class="flex flex-wrap gap-5 mt-5 justify-center" *ngIf="verified" [formGroup]="recoveryForm" (ngSubmit)="changePassword()">
 
 
                 <div class="w-full">
@@ -98,7 +98,7 @@
 
                 <app-button class="w-full" [type]="'submit'">Continuar</app-button>
                 
-                <app-link routerLink="/login">Iniciar sesion</app-link>
+                <!-- <app-link routerLink="/login">Iniciar sesion</app-link> -->
 
             </form>            
                 
@@ -107,7 +107,7 @@
                     Continuar
                 </app-button>
 
-                <app-link class="w-full text-center" *ngIf="!verified" routerLink="/login">
+                <app-link class="w-full text-center" *ngIf="!passwordChanged" routerLink="/login">
                     Iniciar sesion
                 </app-link>
 

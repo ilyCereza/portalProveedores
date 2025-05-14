@@ -2,24 +2,74 @@ import { Component, inject } from '@angular/core';
 import { TrpcService } from '../../trpc.service';
 import { ComponentsModule } from '../../components/components.module';
 import { Router, RouterModule } from '@angular/router';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup, FormControl, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-register',
-  imports: [RouterModule, ComponentsModule],
+  imports: [
+    RouterModule,
+    ComponentsModule,
+    CommonModule
+  ],
   templateUrl: './register.component.html'
 })
 export class RegisterComponent {
 
   private trpc = inject(TrpcService);
 
-  registerForm = new FormGroup({
-  email: new FormControl('', Validators.required),
-  password: new FormControl('', Validators.required),
-  confirmPassword: new FormControl('', Validators.required)
-  });
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) {
+
+  }
+
+  passwordPatternValidator(control: FormControl) {
+    const pattern = /^[a-zA-Z0-9]*$/;
+    if (control.value && !pattern.test(control.value)) {
+      return { invalidPassword: true };
+    }
+    return null;
+  }
+
+  passwordMatchValidator: ValidatorFn = (form: AbstractControl): ValidationErrors | null => {
+    const group = form as FormGroup;
+    const password = group.get('password')?.value;
+    const confirmPassword = group.get('confirmPassword')?.value;
+
+    if (password && confirmPassword && password !== confirmPassword) {
+      return { mismatch: true };
+    } else {
+      return null;
+    }
+  };
+
+  passwordVisibility = 0;
+  confirmPasswordVisibility = 0;
+
+  srcValues = [
+    "eyeOpen.svg",
+    "eyeClosed.svg"
+  ];
+
+  typeValues = [
+    "password",
+    "text"
+  ];
+
+  registerForm = new FormGroup({
+    email: new FormControl('', [
+      Validators.required,
+      Validators.email
+    ]),
+    password: new FormControl("", [
+      Validators.minLength(8),
+      Validators.required,
+    ]),
+    confirmPassword: new FormControl('', [
+      Validators.required,
+      Validators.minLength(8)
+    ])
+  }, { validators: this.passwordMatchValidator });
 
   async registerUser(){
     const formData = this.registerForm.value;
@@ -76,4 +126,31 @@ export class RegisterComponent {
     console.log(request);
   }
 
+  changeVisibility(visibility: number){
+    let x = 0;
+    
+    if(visibility == 0){
+      x = 1;
+    }else{
+      x = 0;
+    }
+
+    return x;
+  }
+
+  get passwordControl() {
+    return this.registerForm.get('password');
+  }
+
+  verifyMinLentgh(field: string): boolean{
+    let x = false;
+    const value = this.registerForm.get(field)?.value || "";
+    
+    if(value && value.length >= 8){
+      x = true;
+    }
+
+    return x;
+  }
 }
+
