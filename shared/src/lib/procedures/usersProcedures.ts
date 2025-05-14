@@ -174,6 +174,32 @@ export const userProcedures = {
     }
   ),
 
+
+  verifyRecoveryToken: publicProcedure
+  .input(
+    z.object({
+        token: z.string()
+    })
+  )
+  .mutation(
+    async ({input}) => {
+        console.log(input);
+
+        const user = await prisma.users.findFirst({
+            where:{
+                recovery_token: input.token
+            }
+        });
+
+        if(!user){
+            throw new Error("Usuario no encontrado");
+        }
+
+        return true;
+    }
+  ),
+
+
   changePassword: publicProcedure
   .input(
     z.object({
@@ -183,7 +209,6 @@ export const userProcedures = {
   )
   .mutation(
     async ({input}) => {
-        console.log("Alo");
 
         const user = await prisma.users.findFirst({
             where:{
