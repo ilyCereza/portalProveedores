@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
+import { ComponentsModule } from '../../components/components.module';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-about-us',
-  imports: [],
+  imports: [ComponentsModule,CommonModule],
   templateUrl: './about-us.component.html',
-  styleUrl: './about-us.component.css'
+  
 })
 export class AboutUsComponent {
 

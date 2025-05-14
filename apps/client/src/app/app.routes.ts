@@ -25,4 +25,5 @@ export const appRoutes: Route[] = [
   { path: 'verifyToken', component: VerifyTokenComponent },
   { path: 'changePassword', component: ChangePasswordComponent },
   { path: 'verifyAccount', component: VerifyAccountComponent },
+  { path: '', redirectTo: '/home', pathMatch: 'full'}
 ];
