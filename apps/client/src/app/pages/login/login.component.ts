@@ -3,6 +3,7 @@ import { ComponentsModule } from '../../components/components.module';
 import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TrpcService } from '../../trpc.service';
+import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'app-login',
@@ -20,7 +21,9 @@ export class LoginComponent {
     password: new FormControl('', Validators.required)
   });
 
-  constructor(private router: Router) {}
+  constructor(private router: Router,
+    private cookieService: CookieService
+  ) {}
 
   async tryLogin(){
     console.log("Login attemp");
@@ -39,7 +42,13 @@ export class LoginComponent {
         if(request == true){
           // this.router.navigate(['/mailToken']);
           console.log("Login exitoso");
-          this.router.navigate(['/home']);
+          
+          const expirationDate = new Date();
+          expirationDate.setMinutes(expirationDate.getMinutes() + 1);
+
+          this.cookieService.set('sessionToken', "toke", expirationDate);
+
+          this.router.navigate(['/provider']);
         }
 
       } catch (error) {

@@ -10,14 +10,16 @@ import { MailTokenComponent } from './pages/mail-token/mail-token.component';
 import { ChangePasswordComponent } from './pages/change-password/change-password.component';
 import { VerifyTokenComponent } from './pages/verify-token/verify-token.component';
 import { VerifyAccountComponent } from './pages/verify-account/verify-account.component';
+import { AuthGuard } from './guards/auth.guard';
 
 export const appRoutes: Route[] = [
   { path: '', component: HomeComponent },
+  { path: 'home', component: HomeComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'login', component: LoginComponent },
   { path: 'recoverPassword', component: RecoverPasswordComponent },
   { path: 'about-us', component: AboutUsComponent },
-  { path: 'provider', component: ProviderComponent },
+  { path: 'provider', component: ProviderComponent, canActivate: [AuthGuard]},
   { path: 'mailPassword', component: MailPasswordComponent },
   { path: 'mailToken', component: MailTokenComponent },
   { path: 'verifyToken', component: VerifyTokenComponent },
