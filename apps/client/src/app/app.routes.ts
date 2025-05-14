@@ -12,7 +12,7 @@ import { VerifyTokenComponent } from './pages/verify-token/verify-token.componen
 import { VerifyAccountComponent } from './pages/verify-account/verify-account.component';
 
 export const appRoutes: Route[] = [
-  { path: '', component: HomeComponent },
+  { path: 'home', component: HomeComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'login', component: LoginComponent },
   { path: 'recoverPassword', component: RecoverPasswordComponent },
@@ -23,4 +23,5 @@ export const appRoutes: Route[] = [
   { path: 'verifyToken', component: VerifyTokenComponent },
   { path: 'changePassword', component: ChangePasswordComponent },
   { path: 'verifyAccount', component: VerifyAccountComponent },
+  { path: '', redirectTo: '/home', pathMatch: 'full'}
 ];

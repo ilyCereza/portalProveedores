@@ -1,0 +1,34 @@
+<!-- Barra superior -->
+<div class="bg-primary text-base-100 flex flex-col sm:flex-row sm:justify-between px-6 py-2 text-sm gap-2 text-center sm:text-left">
+  <span><i class='bx bx-world'></i> grupoSorom.com</span>
+  <span><i class='bx bx-phone'></i> +234456756</span>
+  <span><i class='bx bx-map'></i> Orizaba</span>
+</div>
+
+<!-- Navbar principal -->
+<nav class="bg-base-100 px-6 py-4 shadow-md sticky top-0 z-50">
+  <div class="flex justify-between items-center">
+    <div class="text-lg font-bold text-success">PORTAL DE PROVEEDORES</div>
+    <button id="menu-btn" class="md:hidden text-2xl text-success focus:outline-none">☰</button>
+  </div>
+
+  <div id="menu" class="mt-4 md:mt-0 hidden md:flex md:items-center md:justify-between">
+    <ul class="flex flex-col md:flex-row md:space-x-6 text-sm font-medium">
+      <li *ngFor="let item of navItems">
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="text-success border-b-2 border-success"
+          class="hover:text-success cursor-pointer"
+        >
+          {{ item.label }}
+        </a>
+      </li>
+    </ul>
+    <a
+      [routerLink]="registerPath"
+      class="mt-4 md:mt-0 bg-primary text-base-100 font-semibold px-4 py-2 rounded hover:bg-primary-content"
+    >
+      REGISTRO GRATIS
+    </a>
+  </div>
+</nav>
