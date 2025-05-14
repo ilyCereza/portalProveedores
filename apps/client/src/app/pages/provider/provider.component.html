@@ -1,138 +1,24 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Órdenes de Compra</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      plugins: [window.daisyui],
-    }
-  </script>
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-</head>
-<body class="bg-base-100 text-base-content">
+<app-navbar></app-navbar>
 
-  <!-- Barra superior -->
-  <div class="w-full bg-primary text-base-100 border-b border-base-300 flex flex-col sm:flex-row sm:justify-between px-6 py-2 text-sm gap-2 text-center sm:text-left">
-    <span><i class='bx bx-world'></i> grupoSorom.com</span>
-    <span><i class='bx bx-phone'></i> +234456756</span>
-    <span><i class='bx bx-map'></i> Orizaba</span>
-  </div>
+<app-hero></app-hero>
+ 
+<app-perfil></app-perfil>
 
-  <!-- Navbar -->
-  <nav class="w-full bg-base-100 px-6 py-4 shadow-md sticky top-0 z-40 shadow-sm">
-    <div class="flex justify-between items-center">
-      <div class="text-lg font-bold text-success">PORTAL DE PROVEEDORES</div>
-      <div class="flex items-center gap-4">
-        <button id="menu-btn" class="md:hidden text-2xl text-success focus:outline-none">☰</button>
+<app-drawer-toggle></app-drawer-toggle>
+     
 
-        <!-- Perfil -->
-        <div class="flex-none">
-          <div class="dropdown dropdown-end">
-            <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
-              <div class="w-9 h-9 rounded-full">
-                <img src="https://i.pravatar.cc/100?img=3" alt="Usuario" />
-              </div>
-            </div>
-            <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
-              <li><a>Perfil</a></li>
-              <li><a>Configuración</a></li>
-              <li><a>Cerrar sesión</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="menu" class="mt-4 md:mt-0 hidden md:flex md:items-center md:justify-between">
-      <ul class="flex flex-col md:flex-row md:space-x-6 text-sm font-medium">
-      </ul>
-    </div>
-  </nav>
-
-  <!-- Drawer -->
-  <div class="drawer lg:drawer-open">
-    <input id="drawer-toggle" type="checkbox" class="drawer-toggle" />
-    <label for="drawer-toggle" class="btn btn-primary drawer-button lg:hidden m-4 w-fit fixed top-[11 rem] left-4 z-30  ">Menú</label>
-
+  
     <!-- Contenido -->
     <div class="drawer-content flex flex-col py-6 mt-4">
       <main class="w-full px-4 py-6 space-y-6">
         <h2 class="text-2xl font-bold">Órdenes de Compra</h2>
 
-        <!-- Tabla -->
-        <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-          <table class="table table-zebra w-full text-xs">
-            <thead class="bg-base-200">
-              <tr>
-                <th>Folio</th>
-                <th>Proveedor</th>
-                <th>Fecha</th>
-                <th>Estado</th>
-                <th>Factura</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>OC-00123</td>
-                <td>Logística MX</td>
-                <td>2025-05-01</td>
-                <td><span class="badge badge-success">Recibida</span></td>
-                <td><button class="btn btn-xs btn-outline btn-info">Ver</button></td>
-                <td><label for="modal-subir-1" class="btn btn-xs btn-primary">Subir factura</label></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
 
-        <!-- Modal -->
-        <input type="checkbox" id="modal-subir-1" class="modal-toggle" />
-        <div class="modal">
-          <div class="modal-box">
-            <h3 class="font-bold text-lg">Subir factura para OC-00123</h3>
-            <form class="mt-4 space-y-4">
-              <input type="file" class="file-input file-input-bordered w-full" />
-              <textarea class="textarea textarea-bordered w-full" placeholder="Comentarios"></textarea>
-              <div class="modal-action">
-                <label for="modal-subir-1" class="btn">Cancelar</label>
-                <button type="submit" class="btn btn-success">Subir</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </main>
-    </div>
+    <app-tabla-ordenes></app-tabla-ordenes>
 
-    <!-- Drawer Side -->
-    <div class="drawer-side z-40">
-      <label for="drawer-toggle" class="drawer-overlay"></label>
-      <aside class="menu p-4 w-64 min-h-full bg-base-200">
-        <ul>
-          <li><a onclick="cerrarDrawer()">Órdenes de Compra</a></li>
-          <li><a onclick="cerrarDrawer()">Facturas</a></li>
-          <li><a onclick="cerrarDrawer()">Configuraciones</a></li>
-          <li><a onclick="cerrarDrawer()">Ayuda</a></li>
-        </ul>
-      </aside>
-    </div>
-  </div>
 
-  <!-- Scripts -->
-  <script>
-    document.getElementById('menu-btn').addEventListener('click', () => {
-      const menu = document.getElementById('menu');
-      menu.classList.toggle('hidden');
-    });
+    <app-modal-subir-factura></app-modal-subir-factura>
 
-    function cerrarDrawer() {
-      const drawerToggle = document.getElementById('drawer-toggle');
-      if (drawerToggle && window.innerWidth < 1024) {
-        drawerToggle.checked = false;
-      }
-    }
-  </script>
-</body>
-</html>
+    <app-drawer-side></app-drawer-side>
+
+
