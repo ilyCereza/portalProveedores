@@ -21,15 +21,6 @@ export class RegisterComponent {
   private trpc = inject(TrpcService);
 
   constructor(private router: Router) {
-
-  }
-
-  passwordPatternValidator(control: FormControl) {
-    const pattern = /^[a-zA-Z0-9]*$/;
-    if (control.value && !pattern.test(control.value)) {
-      return { invalidPassword: true };
-    }
-    return null;
   }
 
   passwordMatchValidator: ValidatorFn = (form: AbstractControl): ValidationErrors | null => {
@@ -75,12 +66,13 @@ export class RegisterComponent {
   async registerUser(){
     const formData = this.registerForm.value;
 
-    if(formData.email && formData.password){
+    if(formData.email && formData.password && formData.confirmPassword){
       
       const userData = {
         id_role: 1,
         email: formData.email,
-        password: formData.password
+        password: formData.password,
+        confirmPassword: formData.confirmPassword
       };
 
       try {
@@ -125,24 +117,6 @@ export class RegisterComponent {
     }
   }
 
-  async createRol(){
-    console.log("a");
-
-    const request = await this.trpc.client.procedures.insertRole.mutate({
-      rol: "prueba"
-    });
-
-    console.log(request);
-  }
-
-  async findUsers(){
-    console.log("b");
-
-    const request = await this.trpc.client.procedures.findAllUsers.query();
-
-    console.log(request);
-  }
-
   changeVisibility(visibility: number){
     let x = 0;
     
@@ -168,15 +142,6 @@ export class RegisterComponent {
     }
 
     return x;
-  }
-
-  testAlert(){
-    Swal.fire({
-    title: 'Error!',
-    text: 'Do you want to continue',
-    icon: 'error',
-    confirmButtonText: 'Cool'
-    })
   }
 
 }

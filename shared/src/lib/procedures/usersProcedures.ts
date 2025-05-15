@@ -20,7 +20,8 @@ export const userProcedures = {
     z.object({
         id_role: z.number(),
         email: z.string(),
-        password: z.string()
+        password: z.string(),
+        confirmPassword: z.string()
     })
   )
   .mutation(
@@ -29,6 +30,29 @@ export const userProcedures = {
         const expiredDate = new Date(Date.now() + 1000 * 60 * 60 * 24);
         const activationToken = await crypto.randomBytes(32).toString('hex');
         const activationUrl = `${url}?activation_token=${encodeURIComponent(activationToken)}`;
+
+        if(input.password !== input.confirmPassword){
+            throw new TRPCError ({
+                code: 'BAD_REQUEST',
+                message: "Las contraseñas no coinciden."
+            });
+        }
+
+        if(input.password.length < 8){
+            throw new TRPCError ({
+                code: 'BAD_REQUEST',
+                message: "La contraseña debe contener 8 caracteres."
+            });
+        }
+
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if(!regex.test(input.email)){
+            throw new TRPCError ({
+                code: 'BAD_REQUEST',
+                message: "Correo no valido."
+            });
+        }
 
         const verifyExistingUser = await prisma.users.findFirst({
             where:{
@@ -431,7 +455,6 @@ export const userProcedures = {
   )
   .mutation(
     async ({input}) => {
-        console.log(input);
 
         const user = await prisma.users.findFirst({
             where:{
@@ -452,7 +475,8 @@ export const userProcedures = {
   .input(
     z.object({
         token: z.string(),
-        password: z.string()
+        password: z.string(),
+        confirmPassword: z.string()
     })
   )
   .mutation(
@@ -466,6 +490,20 @@ export const userProcedures = {
 
         if(!user){
             throw new Error("Usuario no encontrado");
+        }
+
+        if(input.password !== input.confirmPassword){
+            throw new TRPCError ({
+                code: 'BAD_REQUEST',
+                message: "Las contraseñas no coinciden."
+            });
+        }
+
+        if(input.password.length < 8){
+            throw new TRPCError ({
+                code: 'BAD_REQUEST',
+                message: "La contraseña debe contener 8 caracteres."
+            });
         }
 
         const updateUser = await prisma.users.update({

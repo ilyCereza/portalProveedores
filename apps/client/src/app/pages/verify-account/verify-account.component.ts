@@ -72,7 +72,7 @@ export class VerifyAccountComponent implements OnInit  {
           timerProgressBar: true,
         }).then(
         (result) => {
-          this.router.navigate(['/home']);
+          this.router.navigate(['/login']);
         });        
         
       } catch (error) {
@@ -88,7 +88,7 @@ export class VerifyAccountComponent implements OnInit  {
             (result) => {
               
               if(error.cause == "user" || error.cause == "expires null" || error.cause == "expires invalid"){
-                  this.router.navigate(['/Home']);
+                  this.router.navigate(['/home']);
               }
             }
           );

@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { ComponentsModule } from '../../components/components.module';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TrpcService } from '../../trpc.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-recover-password',
@@ -14,10 +15,13 @@ import { TrpcService } from '../../trpc.service';
 export class RecoverPasswordComponent {
 
   recoveryForm = new FormGroup({
-    email: new FormControl('', Validators.required)
+    email: new FormControl('', [Validators.required, Validators.email])
   });
 
   private trpc = inject(TrpcService);
+  
+  constructor(private router: Router) {
+  }
 
   async sendRecoveryToken(){
     console.log("Triying to send token");
@@ -29,10 +33,34 @@ export class RecoverPasswordComponent {
         console.log(request);
 
         if(request == true){
-          alert("Correo enviado");
+          Swal.fire({
+            icon: "success",
+            title: "Correo enviado.",
+            text: "Revisa tu bandeja de entrada.",
+            timer: 10000,
+            timerProgressBar: true,
+          }).then(
+            (result) => {
+            this.router.navigate(['/login']);                                
+          });
+          
         }
       } catch (error) {
-        console.log(error);
+
+        if (error instanceof Error) {
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: error.message || "Algo ha salido mal."
+          });
+        } else {
+
+        Swal.fire({
+          icon: "error",
+          title: "Error desconocido",
+          text: "Algo ha salido mal."
+          });
+        }
       }
     }
 

@@ -1,9 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ComponentsModule } from '../../components/components.module';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup, FormControl, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
 import { TrpcService } from '../../trpc.service';
 import { CommonModule } from '@angular/common';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-verify-token',
@@ -21,11 +22,43 @@ export class VerifyTokenComponent implements OnInit{
   state = "Haz click en el boton";
   verified = false;
   passwordChanged = false;
+  tokenVerified = false;
+
+  passwordVisibility = 0;
+  confirmPasswordVisibility = 0;
+
+  srcValues = [
+    "eyeOpen.svg",
+    "eyeClosed.svg"
+  ];
+
+  typeValues = [
+    "password",
+    "text"
+  ];
+
+  passwordMatchValidator: ValidatorFn = (form: AbstractControl): ValidationErrors | null => {
+    const group = form as FormGroup;
+    const password = group.get('password')?.value;
+    const confirmPassword = group.get('confirmPassword')?.value;
+
+    if (password && confirmPassword && password !== confirmPassword) {
+      return { mismatch: true };
+    } else {
+      return null;
+    }
+  };
 
   recoveryForm = new FormGroup({
-    password: new FormControl('', Validators.required),
-    confirmPassword: new FormControl('', Validators.required)    
-  });
+      password: new FormControl("", [
+      Validators.minLength(8),
+      Validators.required,
+    ]),
+    confirmPassword: new FormControl('', [
+      Validators.required,
+      Validators.minLength(8)
+    ])
+  }, { validators: this.passwordMatchValidator });
 
   constructor(
     private route: ActivatedRoute,
@@ -34,19 +67,31 @@ export class VerifyTokenComponent implements OnInit{
 
   ngOnInit() {
     this.token = this.route.snapshot.queryParamMap.get('recovery_token') || "";
+
+    this.verifyToken(1);
   }
 
-  async verifyToken(){
+  async verifyToken(boolean : number){
     console.log("Checking token");
     
     try {
       const request = await this.trpc.client.procedures.verifyRecoveryToken.mutate({token: this.token});  
     
-      this.verified = request;
-      this.state = "Ingresa tu nueva contraseña"
+      if(boolean == 0){
+        this.verified = true;
+        this.state = "Escribe tu nueva contraseña.";
+      }else{
+        this.tokenVerified = true;
+      }
     
     } catch (error) {
-        console.log(error);
+
+      // Swal.fire({
+      //   icon: "error",
+      //       title: "Error desconocido",
+      //       text: "Algo ha salido mal."
+      // });
+
     }    
   }
 
@@ -58,16 +103,66 @@ export class VerifyTokenComponent implements OnInit{
       try {
         const request = await this.trpc.client.procedures.changePassword.mutate({
           token: this.token,
-          password: formData.password
+          password: formData.password,
+          confirmPassword: formData.confirmPassword
         });
-        console.log(request);
+
 
         this.passwordChanged = request;
+
+        Swal.fire({
+          icon: "success",
+          title: "Contraseña cambiada",
+          text: "Ahora puedes iniciar sesion",
+          timer: 10000,
+          timerProgressBar: true,
+        }).then(
+          (result) => {
+          this.router.navigate(['/login']);
+        });
+
       } catch (error) {
-        console.log(error);
+
+        if (error instanceof Error) {
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: error.message || "Algo ha salido mal."
+          });
+        } else {
+
+          Swal.fire({
+            icon: "error",
+            title: "Error desconocido",
+            text: "Algo ha salido mal."
+          });
+        }        
+
       }
     }
 
   }
 
+  verifyMinLentgh(field: string): boolean{
+    let x = false;
+    const value = this.recoveryForm.get(field)?.value || "";
+    
+    if(value && value.length >= 8){
+      x = true;
+    }
+
+    return x;
+  }
+
+  changeVisibility(visibility: number){
+    let x = 0;
+    
+    if(visibility == 0){
+      x = 1;
+    }else{
+      x = 0;
+    }
+
+    return x;
+  }
 }
