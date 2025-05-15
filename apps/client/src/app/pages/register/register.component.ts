@@ -4,6 +4,8 @@ import { ComponentsModule } from '../../components/components.module';
 import { Router, RouterModule } from '@angular/router';
 import { FormGroup, FormControl, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import Swal from 'sweetalert2';
+import { request } from 'http';
 
 @Component({
   selector: 'app-register',
@@ -18,17 +20,7 @@ export class RegisterComponent {
 
   private trpc = inject(TrpcService);
 
-
   constructor(private router: Router) {
-
-  }
-
-  passwordPatternValidator(control: FormControl) {
-    const pattern = /^[a-zA-Z0-9]*$/;
-    if (control.value && !pattern.test(control.value)) {
-      return { invalidPassword: true };
-    }
-    return null;
   }
 
   passwordMatchValidator: ValidatorFn = (form: AbstractControl): ValidationErrors | null => {
@@ -74,56 +66,55 @@ export class RegisterComponent {
   async registerUser(){
     const formData = this.registerForm.value;
 
-    if(formData.email && formData.password){
+    if(formData.email && formData.password && formData.confirmPassword){
       
       const userData = {
         id_role: 1,
         email: formData.email,
-        password: formData.password
+        password: formData.password,
+        confirmPassword: formData.confirmPassword
       };
 
       try {
-
         const request = await this.trpc.client.procedures.insertUser.mutate(userData);
         console.log(request);
 
+        // const users = await this.trpc.client.procedures.findAllUsers.query();
+        // console.log(users);
 
-        
-        const users = await this.trpc.client.procedures.findAllUsers.query();
-        console.log(users);
+        Swal.fire({
+          icon: "success",
+          title: request.title,
+          text: request.message,
+          timer: 10000,
+          timerProgressBar: true,
+        }).then(
+          (result) => {
 
-        if(request == true){
-          // this.router.navigate(['/mailToken']);
-          console.log("Registro exitoso");
-        }
+          this.router.navigate(['/mailToken'], {
+          state: {email: userData.email}
+          });
+                      
+        });
 
       } catch (error) {
-        console.log(error);
+
+          if (error instanceof Error) {
+            Swal.fire({
+              icon: "error",
+              title: "Error",
+              text: error.message || "Algo ha salido mal."
+            });
+          } else {
+
+          Swal.fire({
+              icon: "error",
+              title: "Error desconocido",
+              text: "Algo ha salido mal."
+            });
+          }
       }
-
-
-
-      
     }
-
-  }
-
-  async createRol(){
-    console.log("a");
-
-    const request = await this.trpc.client.procedures.insertRole.mutate({
-      rol: "prueba"
-    });
-
-    console.log(request);
-  }
-
-  async findUsers(){
-    console.log("b");
-
-    const request = await this.trpc.client.procedures.findAllUsers.query();
-
-    console.log(request);
   }
 
   changeVisibility(visibility: number){
@@ -152,5 +143,6 @@ export class RegisterComponent {
 
     return x;
   }
+
 }
 

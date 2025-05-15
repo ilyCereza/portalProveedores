@@ -76,7 +76,6 @@
                           [type]="typeValues[passwordVisibility]"
                           required
                           placeholder="Contraseña" 
-                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" 
                           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
                           formControlName="password"
                           minlength="8"
@@ -88,26 +87,27 @@
                       </p> -->
 
                       <!-- <button class="btn btn-neutral join-item">Join</button> -->
-                      <button class="bg-success pl-2 pr-2 rounded-r-md" (click)="passwordVisibility = changeVisibility(passwordVisibility)">
+                      <button type="button" class="bg-success pl-2 pr-2 rounded-r-md" (click)="passwordVisibility = changeVisibility(passwordVisibility)">
                         <img [src]="srcValues[passwordVisibility]" alt="">
                       </button>
 
                     </section>
 
-                      <div *ngIf="registerForm.controls.password.invalid && registerForm.controls.password.touched">
-                        <small class="text-error" *ngIf="registerForm.controls.password.errors?.['required']">La contraseña es obligatoria.</small>
-                        <small class="text-error" *ngIf="registerForm.controls.password.errors?.['minLength']">Debe contener 8 caracteres.</small>
+                      <div class="w-full flex flex-wrap justify-center text-center" *ngIf="registerForm.controls.password.invalid && registerForm.controls.password.touched">
+                        <small class="text-error w-full" *ngIf="registerForm.controls.password.errors?.['required']">La contraseña es obligatoria.</small>
+                        <small class="text-error w-full" *ngIf="verifyMinLentgh('password') === false">Debe contener 8 caracteres.</small>
                       </div>
                     
                 </div>
 
                 <div class="w-full">
-                    <app-text>Verificar contraseña</app-text>
+                    <app-text>Verificar contraseña</app-text>   
                   
                     <section class="join w-full">
                       <label class="input w-full join-item"
                       [ngClass]="{
-                        ' border-error ': registerForm.controls.confirmPassword.errors?.['required'] && registerForm.controls.confirmPassword.touched
+                        ' border-error ': (registerForm.controls.confirmPassword.errors?.['required'] || passwordMatchValidator(this.registerForm) !== null) && registerForm.controls.confirmPassword.touched,
+                        ' border-success ': verifyMinLentgh('confirmPassword') && (passwordMatchValidator(this.registerForm) === null)
                       }">
                         <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                           <g
@@ -128,7 +128,6 @@
                           required
                           placeholder="Confirmar contraseña"
                           minlength="8"
-                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
                           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
                           formControlName="confirmPassword"
                         />
@@ -139,14 +138,14 @@
                         <br />Al menos un numero <br />Una letra minuscula <br />Una letra mayuscula
                       </p> -->
 
-                      <button class="bg-success pl-2 pr-2 rounded-r-md" (click)="confirmPasswordVisibility = changeVisibility(confirmPasswordVisibility)">
+                      <button type="button" class="bg-success pl-2 pr-2 rounded-r-md" (click)="confirmPasswordVisibility = changeVisibility(confirmPasswordVisibility)">
                         <img [src]="srcValues[confirmPasswordVisibility]" alt="">
                       </button>                      
                     </section>
 
-                      <div *ngIf="registerForm.controls.confirmPassword.invalid && registerForm.controls.confirmPassword.touched">
-                        <small class="text-error" *ngIf="registerForm.controls.confirmPassword.errors?.['required']">Debe verificar tu contraseña.</small>
-                        <!-- <small class="text-error" *ngIf="registerForm.controls.password.errors?.['mismatch']">El email no es válido.</small> -->
+                      <div class="w-full flex flex-wrap justify-center text-center" *ngIf="passwordMatchValidator(this.registerForm) !== null && registerForm.controls.confirmPassword.touched">
+                        <!-- <small class="text-error w-full" *ngIf="registerForm.controls.confirmPassword.errors?.['required']">La contraseña es obligatoria.</small> -->
+                        <small class="text-error w-full" *ngIf="passwordMatchValidator(this.registerForm) !== null">Las contraseñas no coinciden.</small>
                       </div>                    
                     
                 </div>
@@ -157,9 +156,9 @@
 
             </form>    
 
-              <!-- <button (click)="createRol()">Crear rol</button>
+              <!-- <button (click)="createRol()">Crear rol</button> -->
 
-              <button (click)="findUsers()">Users</button> -->
+              <!-- <button (click)="testAlert()">Users</button> -->
 
         </article>
 

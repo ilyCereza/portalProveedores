@@ -56,6 +56,8 @@ model Users {
   deleted_at DateTime?
   providers Providers? @relation(fields: [id_provider], references: [id])
   id_provider Int?
+
+  sessionLog sessionLog[]
 }
 
 enum Status {
@@ -73,3 +75,11 @@ model Pay_orders{
   id_sae_receipt Int? @unique 
 }
 
+model sessionLog{
+  id  Int @id @default(autoincrement())
+  id_user  Int 
+  token String?
+  expires_at DateTime?
+  
+  users Users @relation(fields: [id_user], references: [id])
+}

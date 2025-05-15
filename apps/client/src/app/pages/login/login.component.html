@@ -20,7 +20,7 @@
                     <app-text>Correo electronico</app-text>
                     
                     <section class="w-full flex flex-wrap justify-center">
-                      <label class="input validator w-full">
+                      <label class="input  w-full">
                         <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                           <g
                             stroke-linejoin="round"
@@ -44,7 +44,7 @@
                     <app-text>Contraseña</app-text>
                   
                     <section>
-                      <label class="input w-full validator">
+                      <label class="input w-full ">
                         <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                           <g
                             stroke-linejoin="round"
@@ -80,7 +80,7 @@
 
                 <app-link class="w-full" routerLink="/recoverPassword">Haz olvidado tu contraseña?</app-link>
 
-                <app-button class="w-full" [type]="'submit'">Continuar</app-button>
+                <app-button class="w-full" [disabled]="loginForm.invalid" [type]="'submit'">Continuar</app-button>
 
                 <app-link routerLink="/register">
                     Registrate

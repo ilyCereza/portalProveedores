@@ -3,7 +3,7 @@
     <div class="bg-primary-content h-2/6 w-full lg:h-full lg:w-2/6 absolute md:right-0">
     </div>
 
-    <section class="w-full h-screen relative p-5 lg:flex lg:flex-row-reverse lg:justify-center lg:items-center lg:gap-5">
+    <section *ngIf="tokenVerified" class="w-full h-screen relative p-5 lg:flex lg:flex-row-reverse lg:justify-center lg:items-center lg:gap-5">
 
         <div class="w-full mt-11 mb-5 flex justify-center lg:w-3/6">
             <img src="heroLogin.png" alt="" class="w-lg h-full lg:w-xl">
@@ -25,8 +25,11 @@
                 <div class="w-full">
                     <app-text>Contraseña</app-text>
                   
-                    <section>
-                      <label class="input w-full validator">
+                    <section class="join w-full">
+                      <label class="input join-item w-full" [ngClass]="{
+                        ' border-error ':  (recoveryForm.controls.password.errors?.['required'] ) && recoveryForm.controls.password.touched || (verifyMinLentgh('password') === false && recoveryForm.controls.password.touched),
+                        ' border-success ': verifyMinLentgh('password')
+                      }">
                         <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                           <g
                             stroke-linejoin="round"
@@ -42,28 +45,42 @@
                           </g>
                         </svg>
                         <input
-                          type="password"
+                          [type]="typeValues[passwordVisibility]"
                           required
-                          placeholder="Contraseña"
-                          minlength="8"
-                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                          placeholder="Contraseña" 
                           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
                           formControlName="password"
+                          minlength="8"
                         />
                       </label>
-                      <p class="validator-hint hidden">
+                      <!-- <p class="validator-hint hidden">
                         Debe contener mas de 8 caracteres, incluyendo
                         <br />Al menos un numero <br />Una letra minuscula <br />Una letra mayuscula
-                      </p>
+                      </p> -->
+
+                      <!-- <button class="btn btn-neutral join-item">Join</button> -->
+                      <button type="button" class="bg-success pl-2 pr-2 rounded-r-md" (click)="passwordVisibility = changeVisibility(passwordVisibility)">
+                        <img [src]="srcValues[passwordVisibility]" alt="">
+                      </button>
+
                     </section>
+
+                      <div class="w-full flex flex-wrap justify-center text-center" *ngIf="recoveryForm.controls.password.invalid && recoveryForm.controls.password.touched">
+                        <small class="text-error w-full" *ngIf="recoveryForm.controls.password.errors?.['required']">La contraseña es obligatoria.</small>
+                        <small class="text-error w-full" *ngIf="verifyMinLentgh('password') === false">Debe contener 8 caracteres.</small>
+                      </div>
                     
-                </div>
+                </div>  
 
                 <div class="w-full">
-                    <app-text>Contraseña</app-text>
+                    <app-text>Verificar contraseña</app-text>   
                   
-                    <section>
-                      <label class="input w-full validator">
+                    <section class="join w-full">
+                      <label class="input w-full join-item"
+                      [ngClass]="{
+                        ' border-error ': (recoveryForm.controls.confirmPassword.errors?.['required'] || passwordMatchValidator(this.recoveryForm) !== null) && recoveryForm.controls.confirmPassword.touched,
+                        ' border-success ': verifyMinLentgh('confirmPassword') && (passwordMatchValidator(this.recoveryForm) === null)
+                      }">
                         <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                           <g
                             stroke-linejoin="round"
@@ -79,31 +96,40 @@
                           </g>
                         </svg>
                         <input
-                          type="password"
+                          [type]="typeValues[confirmPasswordVisibility]"
                           required
                           placeholder="Confirmar contraseña"
                           minlength="8"
-                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
                           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
                           formControlName="confirmPassword"
                         />
                       </label>
-                      <p class="validator-hint hidden">
+
+                      <!-- <p class="validator-hint hidden">
                         Debe contener mas de 8 caracteres, incluyendo
                         <br />Al menos un numero <br />Una letra minuscula <br />Una letra mayuscula
-                      </p>
+                      </p> -->
+
+                      <button type="button" class="bg-success pl-2 pr-2 rounded-r-md" (click)="confirmPasswordVisibility = changeVisibility(confirmPasswordVisibility)">
+                        <img [src]="srcValues[confirmPasswordVisibility]" alt="">
+                      </button>                      
                     </section>
+
+                      <div class="w-full flex flex-wrap justify-center text-center" *ngIf="passwordMatchValidator(this.recoveryForm) !== null && recoveryForm.controls.confirmPassword.touched">
+                        <!-- <small class="text-error w-full" *ngIf="registerForm.controls.confirmPassword.errors?.['required']">La contraseña es obligatoria.</small> -->
+                        <small class="text-error w-full" *ngIf="passwordMatchValidator(this.recoveryForm) !== null">Las contraseñas no coinciden.</small>
+                      </div>                    
                     
                 </div>
 
-                <app-button class="w-full" [type]="'submit'">Continuar</app-button>
+                <app-button class="w-full" [disabled]="recoveryForm.invalid" [type]="'submit'">Continuar</app-button>
                 
                 <!-- <app-link routerLink="/login">Iniciar sesion</app-link> -->
 
             </form>            
                 
 
-                <app-button (click)="verifyToken()" *ngIf="!verified" class="w-full" >
+                <app-button (click)="verifyToken(0)" *ngIf="!verified" class="w-full" >
                     Continuar
                 </app-button>
 
