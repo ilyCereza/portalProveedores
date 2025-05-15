@@ -3,7 +3,9 @@ import { publicProcedure } from './../trpc';
 import { prisma } from './../prisma';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-
+import { Prisma, sessionLog } from '@prisma/client';
+import { TRPCError } from '@trpc/server';
+import * as jwt from 'jsonwebtoken';
 
 export const userProcedures = {
   findAllUsers: publicProcedure
@@ -23,10 +25,47 @@ export const userProcedures = {
   )
   .mutation(
     async ({ input }) => {
+        const url = 'http://localhost:4200/verifyAccount';
         const expiredDate = new Date(Date.now() + 1000 * 60 * 60 * 24);
         const activationToken = await crypto.randomBytes(32).toString('hex');
+        const activationUrl = `${url}?activation_token=${encodeURIComponent(activationToken)}`;
 
-        const user = await prisma.users.create({
+        const verifyExistingUser = await prisma.users.findFirst({
+            where:{
+                email: input.email
+            }
+        });
+
+        if(verifyExistingUser?.id && verifyExistingUser?.verified == true){
+            throw new TRPCError ({
+                code: 'BAD_REQUEST',
+                message: "Este correo ya esta en uso."
+            });
+        }
+
+        if(verifyExistingUser?.verified == false){
+            const updateUser = await prisma.users.update({
+                where:{
+                    id: verifyExistingUser.id
+                },
+                data:{
+                    activation_token: activationToken,
+                    expires_at: expiredDate
+                }
+            });;
+
+            console.log(activationUrl);
+
+            return {
+                status: "Success",
+                title: "Usuario existente",
+                message: "Correo reenviado."
+            };
+        }
+
+
+        try {
+            const user = await prisma.users.create({
             data: {
                 id_role: input.id_role,
                 email: input.email,
@@ -34,17 +73,131 @@ export const userProcedures = {
                 activation_token: activationToken,
                 expires_at: expiredDate
             }
+            });
+
+
+            console.log(activationUrl);
+
+        } catch (error) {
+            
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+
+                if (error.code === 'P2002') {
+
+                    throw new TRPCError ({
+                        code: 'BAD_REQUEST',
+                        message: "Este correo ya esta en uso."
+                    });
+                }
+
+            } else {
+                throw new TRPCError ({
+                    code: 'INTERNAL_SERVER_ERROR',
+                    message: 'Algo a salido mal.'
+                });
+            }
+            
+        }
+ 
+        return {
+            status: "Success",
+            title: "Registro exitoso",
+            message: "Te has registrado correctamente."
+        };
+    }
+  ),
+
+  reSendEmailVerification: publicProcedure.input(
+    z.object({
+        email: z.string()
+    })
+  )
+  .mutation(
+    async ({input}) => {
+
+        const user = await prisma.users.findFirst({
+            where: {
+                email: input.email,
+                verified: false
+            }
         });
 
-        console.log(user);
+        if(!user){
+            throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Usuario no encontrado.',
+                cause: 'user'
+            });
+        }
+
+        if(user?.verified === true){
+            throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Usuario actualmente verificado.',
+                cause: 'user verified'
+            });
+        }
+
+        const expiredDate = new Date(Date.now() + 1000 * 60 * 60 * 24);
+        const activationToken = await crypto.randomBytes(32).toString('hex');
+
+        const userUpdate = await prisma.users.update({
+            where:{
+                id: user.id
+            },
+            data:{
+                activation_token: activationToken,
+                expires_at: expiredDate
+            }
+        });
 
         const url = 'http://localhost:4200/verifyAccount';
 
         const activationUrl = `${url}?activation_token=${encodeURIComponent(activationToken)}`;
 
         console.log(activationUrl);
- 
-        return true;
+
+        return{
+            status: "Success",
+            message: "Correo reenviado correctamente."
+        }
+    }
+  ),
+
+  verifyExistingToken: publicProcedure
+  .input(
+    z.object({
+        token: z.string()
+    })
+  )
+  .mutation(
+    async ({input}) => {
+        const user = await prisma.users.findFirst({
+            where:{
+                activation_token: input.token,
+                verified: false
+            }
+        });
+
+        if(!user){
+            throw new TRPCError({
+                code:'BAD_REQUEST',
+                message: 'Usuario no encontrado.'
+            });
+        }
+
+        if(user.expires_at && user.expires_at < new Date()){
+            throw new TRPCError({
+                code:'BAD_REQUEST',
+                message: 'El token ha expirado.'
+            });
+        }
+
+        return {
+            status: "Success",
+            title: "Token valido",
+            message: "Token valido."
+        };
     }
   ),
 
@@ -67,17 +220,29 @@ export const userProcedures = {
         console.log(user);
 
         if (!user) {
-            throw new Error('Token invalido');
+            throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Token invalido',
+                cause: 'user'
+            });
         }else{
             
             if(user.expires_at == null){
             
-                throw new Error('Usuario inválido');
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: 'Usuario inválido',
+                    cause: 'expires null'
+                });
             
             }else{
 
                 if (user.expires_at < new Date()) {
-                    throw new Error('Token expirado');
+                    throw new TRPCError({
+                        code: 'BAD_REQUEST',
+                        message: 'Token expirado',
+                        cause: 'expires invalid'
+                    });
                 }
 
             }
@@ -117,14 +282,97 @@ export const userProcedures = {
         });
 
         if(!user){
-            throw new Error ("Usuario  no encontrado");
+            throw new TRPCError ({
+                code: 'BAD_REQUEST',
+                message: "Usuario  no encontrado."
+            });
         }
 
         if(!await bcrypt.compare(input.password, user.password)){
-            throw new Error ("Contraseña incorrecta");
+            throw new TRPCError ({
+                code: 'BAD_REQUEST',
+                message: "Contraseña incorrecta"
+            });
         }
 
-        return true;
+        const sessionLog = await prisma.sessionLog.create({
+            data:{
+                id_user: user.id
+            }
+        })
+
+        
+        
+        const sessionPayload : logSessionPayload = {
+            sessionId: sessionLog.id
+        };
+
+        const secretKey = 'mysecretkey';
+
+        const options: jwt.SignOptions = {
+        expiresIn: '1h',
+        };
+
+        const token = jwt.sign(sessionPayload, secretKey, options);
+
+        const updateLog = await prisma.sessionLog.update({
+            where:{
+                id: sessionLog.id
+            },
+            data:{
+                token: token
+            }
+        });
+
+        return {
+            status: "success",
+            message: "Sesion iniciada correctamente.",
+            token: token
+        };
+    }
+  ),
+
+  verifyTokenSession: publicProcedure
+  .input(
+    z.object({
+        token: z.string()
+    })
+  )
+  .mutation(
+    async ({input}) => {
+
+        const session = await prisma.sessionLog.findFirst({
+            where:{
+                token: input.token
+            }
+        });
+
+        if(!session){
+            throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Token invalido',
+                cause: 'no session'
+            });
+        }
+
+        if(session.expires_at && session.expires_at < new Date(Date.now())){
+            const deleteSession = await prisma.sessionLog.delete({
+                where:{
+                    id: session.id
+                }
+            });
+            
+            throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Token expirado',
+                cause: 'invalid session'
+            });
+        }
+
+        return {
+            status: 'success',
+            message: 'Token valido.'
+        };
     }
   ),
 
@@ -241,3 +489,7 @@ export const userProcedures = {
   )
 
 };
+
+interface logSessionPayload {
+  sessionId: number;
+}

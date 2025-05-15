@@ -3,7 +3,7 @@
     <div class="bg-primary-content h-2/6 w-full lg:h-full lg:w-2/6 absolute md:right-0">
     </div>
 
-    <section class="w-full h-screen relative p-5 lg:flex lg:flex-row-reverse lg:justify-center lg:items-center lg:gap-5">
+    <section *ngIf="this.data" class="w-full h-screen relative p-5 lg:flex lg:flex-row-reverse lg:justify-center lg:items-center lg:gap-5">
 
         <div class="w-full mt-11 mb-5 flex justify-center lg:w-3/6">
             <img src="heroLogin.png" alt="" class="w-lg h-full lg:w-xl">
@@ -19,7 +19,7 @@
                     Hemos enviado un correo con un enlace para verificar tu cuenta
                 </app-text>
 
-                <app-link>
+                <app-link (click)="sendEmail()">
                     Reenviar correo
                 </app-link>
 

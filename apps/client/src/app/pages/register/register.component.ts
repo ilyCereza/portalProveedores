@@ -4,6 +4,8 @@ import { ComponentsModule } from '../../components/components.module';
 import { Router, RouterModule } from '@angular/router';
 import { FormGroup, FormControl, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import Swal from 'sweetalert2';
+import { request } from 'http';
 
 @Component({
   selector: 'app-register',
@@ -17,7 +19,6 @@ import { CommonModule } from '@angular/common';
 export class RegisterComponent {
 
   private trpc = inject(TrpcService);
-
 
   constructor(private router: Router) {
 
@@ -83,29 +84,45 @@ export class RegisterComponent {
       };
 
       try {
-
         const request = await this.trpc.client.procedures.insertUser.mutate(userData);
         console.log(request);
 
+        // const users = await this.trpc.client.procedures.findAllUsers.query();
+        // console.log(users);
 
-        
-        const users = await this.trpc.client.procedures.findAllUsers.query();
-        console.log(users);
+        Swal.fire({
+          icon: "success",
+          title: request.title,
+          text: request.message,
+          timer: 10000,
+          timerProgressBar: true,
+        }).then(
+          (result) => {
 
-        if(request == true){
-          // this.router.navigate(['/mailToken']);
-          console.log("Registro exitoso");
-        }
+          this.router.navigate(['/mailToken'], {
+          state: {email: userData.email}
+          });
+                      
+        });
 
       } catch (error) {
-        console.log(error);
+
+          if (error instanceof Error) {
+            Swal.fire({
+              icon: "error",
+              title: "Error",
+              text: error.message || "Algo ha salido mal."
+            });
+          } else {
+
+          Swal.fire({
+              icon: "error",
+              title: "Error desconocido",
+              text: "Algo ha salido mal."
+            });
+          }
       }
-
-
-
-      
     }
-
   }
 
   async createRol(){
@@ -152,5 +169,15 @@ export class RegisterComponent {
 
     return x;
   }
+
+  testAlert(){
+    Swal.fire({
+    title: 'Error!',
+    text: 'Do you want to continue',
+    icon: 'error',
+    confirmButtonText: 'Cool'
+    })
+  }
+
 }
 

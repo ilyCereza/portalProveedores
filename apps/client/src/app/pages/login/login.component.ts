@@ -37,16 +37,15 @@ export class LoginComponent {
 
       try {
         const request = await this.trpc.client.procedures.loginUser.mutate(userData);
-        console.log(request);
 
-        if(request == true){
+        if(request.status == 'success'){
           // this.router.navigate(['/mailToken']);
           console.log("Login exitoso");
           
           const expirationDate = new Date();
-          expirationDate.setMinutes(expirationDate.getMinutes() + 1);
+          expirationDate.setMinutes(expirationDate.getMinutes() + 60);
 
-          this.cookieService.set('sessionToken', "toke", expirationDate);
+          this.cookieService.set('sessionToken', request.token, expirationDate);
 
           this.router.navigate(['/provider']);
         }
