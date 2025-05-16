@@ -5,6 +5,7 @@ import { FormGroup, FormControl, Validators, ValidatorFn, AbstractControl, Valid
 import { TrpcService } from '../../trpc.service';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
+import { TRPCClientError } from '@trpc/client';
 
 @Component({
   selector: 'app-verify-token',
@@ -77,21 +78,16 @@ export class VerifyTokenComponent implements OnInit{
     try {
       const request = await this.trpc.client.procedures.verifyRecoveryToken.mutate({token: this.token});  
     
-      if(boolean == 0){
-        this.verified = true;
-        this.state = "Escribe tu nueva contraseña.";
-      }else{
-        this.tokenVerified = true;
+      if(request.accomplished == true){
+        if(boolean == 0){
+          this.verified = true;
+          this.state = "Escribe tu nueva contraseña.";
+        }else{
+          this.tokenVerified = true;
+        }
       }
-    
     } catch (error) {
-
-      // Swal.fire({
-      //   icon: "error",
-      //       title: "Error desconocido",
-      //       text: "Algo ha salido mal."
-      // });
-
+      console.log(error);
     }    
   }
 
@@ -107,40 +103,39 @@ export class VerifyTokenComponent implements OnInit{
           confirmPassword: formData.confirmPassword
         });
 
+        if(request.status == 'success'){
+          this.passwordChanged = true;
 
-        this.passwordChanged = request;
-
-        Swal.fire({
-          icon: "success",
-          title: "Contraseña cambiada",
-          text: "Ahora puedes iniciar sesion",
-          timer: 10000,
-          timerProgressBar: true,
-        }).then(
-          (result) => {
-          this.router.navigate(['/login']);
-        });
-
+          Swal.fire({
+            icon: "success",
+            title: "Contraseña cambiada",
+            text: "Ahora puedes iniciar sesion",
+            confirmButtonText: 'Entendido',
+            timer: 10000,
+            timerProgressBar: true,
+          }).then(
+            () => {
+            this.router.navigate(['/login']);
+          });
+        }
       } catch (error) {
-
-        if (error instanceof Error) {
+        if (error instanceof TRPCClientError) {
           Swal.fire({
             icon: "error",
             title: "Error",
+            confirmButtonText: 'Entendido',
             text: error.message || "Algo ha salido mal."
           });
         } else {
-
           Swal.fire({
             icon: "error",
             title: "Error desconocido",
+            confirmButtonText: 'Entendido',
             text: "Algo ha salido mal."
           });
         }        
-
       }
     }
-
   }
 
   verifyMinLentgh(field: string): boolean{

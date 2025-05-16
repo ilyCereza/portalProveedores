@@ -5,7 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormGroup, FormControl, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
-import { request } from 'http';
+import { TRPCClientError } from '@trpc/client';
 
 @Component({
   selector: 'app-register',
@@ -69,7 +69,6 @@ export class RegisterComponent {
     if(formData.email && formData.password && formData.confirmPassword){
       
       const userData = {
-        id_role: 1,
         email: formData.email,
         password: formData.password,
         confirmPassword: formData.confirmPassword
@@ -82,37 +81,39 @@ export class RegisterComponent {
         // const users = await this.trpc.client.procedures.findAllUsers.query();
         // console.log(users);
 
-        Swal.fire({
-          icon: "success",
-          title: request.title,
-          text: request.message,
-          timer: 10000,
-          timerProgressBar: true,
-        }).then(
-          (result) => {
+        if(request.accomplished == true){
+          Swal.fire({
+            icon: "success",
+            title: request.title,
+            text: request.message,
+            timer: 10000,
+            timerProgressBar: true,
+            confirmButtonText: 'Entendido',
+          }).then(
+            () => {
 
-          this.router.navigate(['/mailToken'], {
-          state: {email: userData.email}
+            this.router.navigate(['/mailToken'], {
+            state: {email: userData.email}
+            });      
           });
-                      
-        });
+        }
 
       } catch (error) {
-
-          if (error instanceof Error) {
-            Swal.fire({
-              icon: "error",
-              title: "Error",
-              text: error.message || "Algo ha salido mal."
-            });
-          } else {
-
+        if (error instanceof TRPCClientError) {
           Swal.fire({
-              icon: "error",
-              title: "Error desconocido",
-              text: "Algo ha salido mal."
-            });
-          }
+            icon: "error",
+            title: "Error",
+            confirmButtonText: 'Entendido',
+            text: error.message || "Algo ha salido mal."
+          });
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Error desconocido",
+            confirmButtonText: 'Entendido',
+            text: "Algo ha salido mal."
+          });
+        }
       }
     }
   }
