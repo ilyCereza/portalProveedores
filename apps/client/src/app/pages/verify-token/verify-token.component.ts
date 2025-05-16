@@ -107,22 +107,21 @@ export class VerifyTokenComponent implements OnInit{
           confirmPassword: formData.confirmPassword
         });
 
+        if(request.status == 'success'){
+          this.passwordChanged = true;
 
-        this.passwordChanged = request;
-
-        Swal.fire({
-          icon: "success",
-          title: "Contraseña cambiada",
-          text: "Ahora puedes iniciar sesion",
-          timer: 10000,
-          timerProgressBar: true,
-        }).then(
-          (result) => {
-          this.router.navigate(['/login']);
-        });
-
+          Swal.fire({
+            icon: "success",
+            title: "Contraseña cambiada",
+            text: "Ahora puedes iniciar sesion",
+            timer: 10000,
+            timerProgressBar: true,
+          }).then(
+            (result) => {
+            this.router.navigate(['/login']);
+          });
+        }
       } catch (error) {
-
         if (error instanceof Error) {
           Swal.fire({
             icon: "error",
@@ -130,17 +129,14 @@ export class VerifyTokenComponent implements OnInit{
             text: error.message || "Algo ha salido mal."
           });
         } else {
-
           Swal.fire({
             icon: "error",
             title: "Error desconocido",
             text: "Algo ha salido mal."
           });
         }        
-
       }
     }
-
   }
 
   verifyMinLentgh(field: string): boolean{

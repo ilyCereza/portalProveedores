@@ -36,26 +36,23 @@ export class MailTokenComponent implements OnInit{
   async sendEmail(){
     try {
             const request = await this.trpc.client.procedures.reSendEmailVerification.mutate({email: this.email});
-            console.log(request);
+            // console.log(request);
     
             // const users = await this.trpc.client.procedures.findAllUsers.query();
             // console.log(users);
     
-            Swal.fire({
-              icon: "success",
-              title: "Correo reenviado",
-              text: "Verifica tu bandeja de entrada.",
-              timer: 10000,
-              timerProgressBar: true,
-              showConfirmButton: false
-            }).then(
-              (result) => {
-                console.log();
-                          
-            });
+            if(request.status == 'success'){
+              Swal.fire({
+                icon: "success",
+                title: "Correo reenviado",
+                text: "Verifica tu bandeja de entrada.",
+                timer: 10000,
+                timerProgressBar: true,
+                showConfirmButton: false
+              });
+            }
     
           } catch (error) {
-    
               if (error instanceof Error) {
                 Swal.fire({
                   icon: "error",
@@ -67,8 +64,7 @@ export class MailTokenComponent implements OnInit{
                   }
                 );
               } else {
-    
-              Swal.fire({
+                Swal.fire({
                   icon: "error",
                   title: "Error desconocido",
                   text: "Algo ha salido mal."

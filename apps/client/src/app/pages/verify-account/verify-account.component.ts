@@ -61,19 +61,21 @@ export class VerifyAccountComponent implements OnInit  {
         token: token
         });
 
-        this.verifiedUser = request;
-        this.state = "Usuario verificado correctamente";
+        if(request.status == 'success'){
+          this.verifiedUser = true;
+          this.state = "Usuario verificado correctamente";
         
-        Swal.fire({
-          icon: "success",
-          title: "Verificacion completada",
-          text: "Ahora puedes iniciar sesion.",
-          timer: 10000,
-          timerProgressBar: true,
-        }).then(
-        (result) => {
-          this.router.navigate(['/login']);
-        });        
+          Swal.fire({
+            icon: "success",
+            title: "Verificacion completada",
+            text: "Ahora puedes iniciar sesion.",
+            timer: 10000,
+            timerProgressBar: true,
+          }).then(
+          (result) => {
+            this.router.navigate(['/login']);
+          });
+        }        
         
       } catch (error) {
         if (error instanceof Error) {
@@ -86,7 +88,6 @@ export class VerifyAccountComponent implements OnInit  {
           text: error.message || "Algo ha salido mal."
           }).then(
             (result) => {
-              
               if(error.cause == "user" || error.cause == "expires null" || error.cause == "expires invalid"){
                   this.router.navigate(['/home']);
               }

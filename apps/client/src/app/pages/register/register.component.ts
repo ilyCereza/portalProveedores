@@ -69,7 +69,6 @@ export class RegisterComponent {
     if(formData.email && formData.password && formData.confirmPassword){
       
       const userData = {
-        id_role: 1,
         email: formData.email,
         password: formData.password,
         confirmPassword: formData.confirmPassword
@@ -82,37 +81,36 @@ export class RegisterComponent {
         // const users = await this.trpc.client.procedures.findAllUsers.query();
         // console.log(users);
 
-        Swal.fire({
-          icon: "success",
-          title: request.title,
-          text: request.message,
-          timer: 10000,
-          timerProgressBar: true,
-        }).then(
-          (result) => {
+        if(request.status == 'success'){
+          Swal.fire({
+            icon: "success",
+            title: request.title,
+            text: request.message,
+            timer: 10000,
+            timerProgressBar: true,
+          }).then(
+            (result) => {
 
-          this.router.navigate(['/mailToken'], {
-          state: {email: userData.email}
+            this.router.navigate(['/mailToken'], {
+            state: {email: userData.email}
+            });      
           });
-                      
-        });
+        }
 
       } catch (error) {
-
-          if (error instanceof Error) {
-            Swal.fire({
-              icon: "error",
-              title: "Error",
-              text: error.message || "Algo ha salido mal."
-            });
-          } else {
-
+        if (error instanceof Error) {
           Swal.fire({
-              icon: "error",
-              title: "Error desconocido",
-              text: "Algo ha salido mal."
-            });
-          }
+            icon: "error",
+            title: "Error",
+            text: error.message || "Algo ha salido mal."
+          });
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Error desconocido",
+             text: "Algo ha salido mal."
+          });
+        }
       }
     }
   }

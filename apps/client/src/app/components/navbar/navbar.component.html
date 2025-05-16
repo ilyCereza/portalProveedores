@@ -24,7 +24,13 @@
         </a>
       </li>
     </ul>
+
+    <p *ngIf="this.session" class="">
+      {{this.email}}
+    </p>
+
     <a
+      *ngIf="!this.session"    
       [routerLink]="registerPath"
       class="mt-4 md:mt-0 bg-primary text-base-100 font-semibold px-4 py-2 rounded hover:bg-primary-content"
     >

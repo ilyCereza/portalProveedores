@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
-import { CookieService } from 'ngx-cookie-service';  // Importa ngx-cookie-service
+import { CookieService } from 'ngx-cookie-service';
 import { TrpcService } from '../trpc.service';
 
 @Injectable({
@@ -9,7 +9,6 @@ import { TrpcService } from '../trpc.service';
 export class AuthGuard implements CanActivate {
 
   private trpc = inject(TrpcService);
-
 
   constructor(private cookieService: CookieService, private router: Router) { }
 

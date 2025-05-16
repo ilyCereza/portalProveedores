@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TrpcService } from '../../trpc.service';
 import { CookieService } from 'ngx-cookie-service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
@@ -51,12 +52,21 @@ export class LoginComponent {
         }
 
       } catch (error) {
-        console.log(error);
+        if (error instanceof Error) {
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: error.message || "Algo ha salido mal."
+          });
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Error desconocido",
+             text: "Algo ha salido mal."
+          });
+        }        
+        // console.log(error);
       }
-    }else{
-      console.log("a");
     }
-    
   }
-
 }

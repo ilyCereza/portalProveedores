@@ -30,9 +30,9 @@ export class RecoverPasswordComponent {
     if(formData.email){
       try {
         const request = await this.trpc.client.procedures.recoverPassword.mutate({email: formData.email});
-        console.log(request);
+        // console.log(request);
 
-        if(request == true){
+        if(request.status == 'success'){
           Swal.fire({
             icon: "success",
             title: "Correo enviado.",
