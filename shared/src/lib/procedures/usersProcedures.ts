@@ -7,7 +7,6 @@ import { TRPCError } from '@trpc/server';
 import * as jwt from 'jsonwebtoken';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
-
 export const userProcedures = {
   findAllUsers: publicProcedure
   .query(async () => {
@@ -90,25 +89,27 @@ export const userProcedures = {
                 console.log(activationUrl);
 
                 return {
-                    status: "Success",
-                    title: "Usuario existente",
-                    message: "Correo reenviado."
+                    status: 'success',
+                    title: 'Usuario existente',
+                    message: 'Correo reenviado.',
+                    accomplished: true
                 };
             }
 
         } catch (error) {
-
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
             }else{
-                console.log(error);
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: error.message
+                });                
             }
-
-            throw new TRPCError ({
-                code: 'INTERNAL_SERVER_ERROR',
-                message: "Error verificando usuario."
-            });
         }
 
 
@@ -133,27 +134,34 @@ export const userProcedures = {
             }
 
             console.log(activationUrl);
-
-            return {
-                status: "Success",
-                title: "Registro exitoso",
-                message: "Te has registrado correctamente."
-            };
         
         } catch (error) {
-            
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
             }else{
-                console.log(error);
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: error.message
+                });                
+            }else{
+                throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Algo ha salido mal.'
+                });
             }
-
-            throw new TRPCError ({
-                code: 'INTERNAL_SERVER_ERROR',
-                message: 'Algo a salido mal.'
-            });   
         }
+
+        return {
+            status: 'success',
+            title: 'Registro exitoso',
+            message: 'Te has registrado correctamente.',
+            accomplished: true
+        };        
     }
   ),
 
@@ -217,24 +225,32 @@ export const userProcedures = {
             console.log(activationUrl);        
 
         } catch (error) {
-
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
-            }
-
-            throw new TRPCError({
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
                 code: 'BAD_REQUEST',
-                message: 'Error verificando usuario.',
-                cause: 'user'
-            });
-        
+                message: 'Algo ha salido mal.'
+                });
+            }
         }
 
         return{
-            status: "Success",
-            message: "Correo reenviado correctamente."
-        }
+            status: 'Success',
+            title: 'Correo reenviado',
+            message: "Revisa tu correo.",
+            accomplished: true
+        };        
     }
   ),
 
@@ -266,24 +282,33 @@ export const userProcedures = {
                     code:'BAD_REQUEST',
                     message: 'El token ha expirado.'
                 });
-            }            
+            }
         } catch (error) {
-
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Algo ha salido mal.'
+                });
             }
-
-            throw new TRPCError({
-                code:'BAD_REQUEST',
-                message: 'Error durante la verificacion del token.'
-            });
         }
 
         return {
             status: "Success",
             title: "Token valido",
-            message: "Token valido."
+            message: "Token valido.",
+            accomplished: true
         };
     }
   ),
@@ -339,23 +364,40 @@ export const userProcedures = {
                 }
             });
 
+            if(!newUser.id){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: 'Error en la validacion.',
+                    cause: 'invalid user'
+                });
+            }            
         } catch (error) {
-            
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
-            }
-
-            throw new TRPCError({
-                code: 'INTERNAL_SERVER_ERROR',
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
+                code: 'BAD_REQUEST',
                 message: 'Algo ha salido mal.'
-            });
+                });
+            }
         }
-        
+
         return {
             status: 'success',
-            message: 'Usuario verificado correctamente.'
-        };
+            title: 'Usuario verificado',
+            message: 'Ahora puedes iniciar sesion.',
+            accomplished: true
+        };        
     }
   ),
 
@@ -368,6 +410,8 @@ export const userProcedures = {
   )
   .mutation(
     async ({ input }) => {
+        let token;
+
         try {
             const user = await prisma.users.findFirst({
                 where: {
@@ -395,6 +439,13 @@ export const userProcedures = {
                 }
             });
 
+            if(!sessionLog.id){
+               throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: 'Error al inicializar la sesion'
+                }); 
+            }
+
             const sessionPayload : logSessionPayload = {
                 sessionId: sessionLog.id
             };
@@ -405,33 +456,53 @@ export const userProcedures = {
                 expiresIn: '1h',
             };
 
-            const token = jwt.sign(sessionPayload, secretKey, options);
+            const generateToken = jwt.sign(sessionPayload, secretKey, options);
 
             const updateLog = await prisma.sessionLog.update({
                 where:{
                     id: sessionLog.id
                 },
                 data:{
-                    token: token
+                    token: generateToken
                 }
             });
 
-            return {
-                status: "success",
-                message: "Sesion iniciada correctamente.",
-                token: token
-            };
+            if(!updateLog.id){
+                throw new TRPCError({
+                    code: 'INTERNAL_SERVER_ERROR',
+                    message: "Error al registrar la sesion."
+                });
+            }
+
+            token = generateToken;
 
         } catch (error) {
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
-            }            
-            throw new TRPCError({
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
                 code: 'BAD_REQUEST',
                 message: 'Algo ha salido mal.'
-            });
+                });
+            }
         }
+
+        return {
+            status: "success",
+            message: "Sesion iniciada correctamente.",
+            token: token,
+            accomplished: true
+        };
     }
   ),
 
@@ -443,6 +514,7 @@ export const userProcedures = {
   )
   .mutation(
     async ({input}) => {
+        let user;
 
         try {
             const session = await prisma.sessionLog.findFirst({
@@ -454,7 +526,7 @@ export const userProcedures = {
             if(!session){
                 throw new TRPCError({
                     code: 'BAD_REQUEST',
-                    message: 'Token invalido',
+                    message: 'Token invalido.',
                     cause: 'no session'
                 });
             }
@@ -467,14 +539,21 @@ export const userProcedures = {
                     }
                 });
             
+                if(!deleteSession){
+                    throw new TRPCError({
+                        code: 'BAD_REQUEST',
+                        message: 'Error al gestionar la sesion.',
+                    });
+                }
+
                 throw new TRPCError({
                     code: 'BAD_REQUEST',
-                    message: 'Token expirado',
+                    message: 'Token expirado.',
                     cause: 'invalid session'
                 });
             }
 
-            const user = await prisma.users.findFirst({
+            const userData = await prisma.users.findFirst({
                 where:{
                     id: session.id_user
                 },
@@ -483,28 +562,41 @@ export const userProcedures = {
                 }
             });
 
-            if(!user){
+            if(!userData){
                 throw new TRPCError({
                     code: 'BAD_REQUEST',
                     message: 'Usuario no encontrado.'
                 });
             }
 
-            return {
-                status: 'success',
-                message: 'Token valido.',
-                user: user
-            };
+            user = userData;
         } catch (error) {
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
-            }            
-            throw new TRPCError({
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
                 code: 'BAD_REQUEST',
                 message: 'Algo ha salido mal.'
-            });            
+                });
+            }
         }
+
+        return {
+            status: 'success',
+            message: 'Token valido.',
+            user: user,
+            accomplished: true
+        };
     }
   ),
 
@@ -525,9 +617,10 @@ export const userProcedures = {
                 }
             });            
 
-            if(!user){
+            if(!user || !user.id){
+                console.log("aaaaaa");
                 throw new TRPCError({
-                    code: 'BAD_REQUEST',
+                    code: 'INTERNAL_SERVER_ERROR',
                     message: 'Usuario no encontrado.'
                 });
             }
@@ -557,21 +650,32 @@ export const userProcedures = {
             const activationUrl = `${url}?recovery_token=${encodeURIComponent(recoveryToken)}`;
 
             console.log(activationUrl);
-
         } catch (error) {
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
-            }            
-            throw new TRPCError({
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
                 code: 'BAD_REQUEST',
                 message: 'Algo ha salido mal.'
-            });            
+                });
+            }
         }
 
         return {
             status: 'success',
-            message: 'Correo enviado correctamente.'
+            title: 'Correo reenviado',
+            message: 'Revisa tu correo.',
+            accomplished: true
         };
     }
   ),
@@ -604,16 +708,28 @@ export const userProcedures = {
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
-            }            
-            throw new TRPCError({
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
                 code: 'BAD_REQUEST',
                 message: 'Algo ha salido mal.'
-            });
+                });
+            }
         }
 
         return {
             status: 'success',
-            message: 'Token valido.'
+            title: 'Token valido',
+            message: 'El token puede ser usado.',
+            accomplished: true
         };
     }
   ),
@@ -676,18 +792,29 @@ export const userProcedures = {
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
                 console.error("Código de error:", error.code);
-            }            
-            throw new TRPCError({
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
                 code: 'BAD_REQUEST',
                 message: 'Algo ha salido mal.'
-            });
+                });
+            }
         }  
 
         return {
             status: 'success',
-            message: 'Contraseña cambiada correctamente.'
+            title: 'Contraseña actualizada',
+            message: 'Contraseña cambiada correctamente.',
+            accomplished: true
         };
-        
     }
   )
 

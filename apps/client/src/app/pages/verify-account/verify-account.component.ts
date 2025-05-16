@@ -1,9 +1,10 @@
-import { Component, inject, OnInit, AfterViewInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ComponentsModule } from '../../components/components.module';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TrpcService } from '../../trpc.service';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
+import { TRPCClientError } from '@trpc/client';
 
 @Component({
   selector: 'app-verify-account',
@@ -47,7 +48,7 @@ export class VerifyAccountComponent implements OnInit  {
       }
 
     } catch (error) {
-      console.log();
+      console.log(error);
     }
   }
 
@@ -69,10 +70,11 @@ export class VerifyAccountComponent implements OnInit  {
             icon: "success",
             title: "Verificacion completada",
             text: "Ahora puedes iniciar sesion.",
+            confirmButtonText: 'Entendido',
             timer: 10000,
             timerProgressBar: true,
           }).then(
-          (result) => {
+          () => {
             this.router.navigate(['/login']);
           });
         }        
@@ -82,12 +84,13 @@ export class VerifyAccountComponent implements OnInit  {
           Swal.fire({
           icon: "error",
           title: "Error" + error.message,
+          confirmButtonText: 'Entendido',
           timer: 10000,
           timerProgressBar: true,
           showConfirmButton: false,
           text: error.message || "Algo ha salido mal."
           }).then(
-            (result) => {
+            () => {
               if(error.cause == "user" || error.cause == "expires null" || error.cause == "expires invalid"){
                   this.router.navigate(['/home']);
               }
@@ -95,14 +98,24 @@ export class VerifyAccountComponent implements OnInit  {
           );
 
         }else{
-          Swal.fire({
-            icon: "error",
-            title: "Error",
-            timer: 10000,
-            timerProgressBar: true,
-            showConfirmButton: false,
-            text: "Algo ha salido mal."
-          });
+          if(error instanceof TRPCClientError){
+            Swal.fire({
+              icon: "error",
+              title: "Error",
+              confirmButtonText: 'Entendido',
+              text: error.message || "Algo ha salido mal."
+            });
+          }else{
+              Swal.fire({
+              icon: "error",
+              title: "Error",
+              confirmButtonText: 'Entendido',
+              timer: 10000,
+              timerProgressBar: true,
+              showConfirmButton: false,
+              text: "Algo ha salido mal."
+            });
+          }
         }
 
         this.state = "Error durante la verificacion";

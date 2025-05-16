@@ -28,7 +28,6 @@
     "postcss": "^8.5.3",
     "rxjs": "~7.8.0",
     "sweetalert2": "^11.21.0",
-    "tailwindcss": "^4.1.5",
     "zod": "^3.24.3",
     "zone.js": "~0.15.0"
   },
@@ -70,6 +69,7 @@
     "prettier": "^2.6.2",
     "prisma": "^6.8.1",
     "react-refresh": "^0.10.0",
+    "tailwindcss": "^4.1.7",
     "tslib": "^2.3.0",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.19.0",

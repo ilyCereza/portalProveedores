@@ -64,7 +64,7 @@
                           required
                           placeholder="Contraseña"
                           minlength="8"
-                          pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                          pattern=""
                           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
                           formControlName="password"
                           />
@@ -80,7 +80,7 @@
 
                 <app-link class="w-full" routerLink="/recoverPassword">Haz olvidado tu contraseña?</app-link>
 
-                <app-button class="w-full"  [type]="'submit'">Continuar</app-button>
+                <app-button class="w-full" [disabled]="loginForm.invalid" [type]="'submit'">Continuar</app-button>
 
                 <app-link routerLink="/register">
                     Registrate

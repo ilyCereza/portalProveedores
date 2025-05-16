@@ -4,6 +4,7 @@ import { TrpcService } from '../../trpc.service';
 import { CommonModule, Location } from '@angular/common';
 import Swal from 'sweetalert2';
 import { Router } from '@angular/router';
+import { TRPCClientError } from '@trpc/client';
 
 @Component({
   selector: 'app-mail-token',
@@ -35,47 +36,51 @@ export class MailTokenComponent implements OnInit{
 
   async sendEmail(){
     try {
-            const request = await this.trpc.client.procedures.reSendEmailVerification.mutate({email: this.email});
+      console.log(this.email);
+      const request = await this.trpc.client.procedures.reSendEmailVerification.mutate({email: this.email});
             // console.log(request);
     
             // const users = await this.trpc.client.procedures.findAllUsers.query();
             // console.log(users);
     
-            if(request.status == 'success'){
-              Swal.fire({
-                icon: "success",
-                title: "Correo reenviado",
-                text: "Verifica tu bandeja de entrada.",
-                timer: 10000,
-                timerProgressBar: true,
-                showConfirmButton: false
-              });
-            }
-    
-          } catch (error) {
-              if (error instanceof Error) {
-                Swal.fire({
-                  icon: "error",
-                  title: "Error",
-                  text: error.message || "Algo ha salido mal."
-                }).then(
-                  (result) => {
-                    this.router.navigate(['/Home']);
-                  }
-                );
-              } else {
-                Swal.fire({
-                  icon: "error",
-                  title: "Error desconocido",
-                  text: "Algo ha salido mal."
-                });
-              }
+          if(request.accomplished == true){
+            Swal.fire({
+              icon: "success",
+              title: "Correo reenviado",
+              text: "Verifica tu bandeja de entrada.",
+              confirmButtonText: 'Entendido',
+              timer: 10000,
+              timerProgressBar: true,
+              showConfirmButton: false,
+              allowOutsideClick: false,
+              showCloseButton: false
+            });
           }
+    
+    } catch (error) {
+      if (error instanceof TRPCClientError) {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          confirmButtonText: 'Entendido',
+          text: error.message || "Algo ha salido mal."
+        }).then(
+          () => {
+          this.router.navigate(['/Home']);
+        });
+      } else {
+        Swal.fire({
+        icon: "error",
+        title: "Error desconocido",
+        confirmButtonText: 'Entendido',
+        text: "Algo ha salido mal."
+        });
+      }
+    }
   }
   
 }
 
 interface StateData {
   email: string;
-  // otros campos si es necesario
 }

@@ -5,7 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormGroup, FormControl, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
-import { request } from 'http';
+import { TRPCClientError } from '@trpc/client';
 
 @Component({
   selector: 'app-register',
@@ -81,15 +81,16 @@ export class RegisterComponent {
         // const users = await this.trpc.client.procedures.findAllUsers.query();
         // console.log(users);
 
-        if(request.status == 'success'){
+        if(request.accomplished == true){
           Swal.fire({
             icon: "success",
             title: request.title,
             text: request.message,
             timer: 10000,
             timerProgressBar: true,
+            confirmButtonText: 'Entendido',
           }).then(
-            (result) => {
+            () => {
 
             this.router.navigate(['/mailToken'], {
             state: {email: userData.email}
@@ -98,17 +99,19 @@ export class RegisterComponent {
         }
 
       } catch (error) {
-        if (error instanceof Error) {
+        if (error instanceof TRPCClientError) {
           Swal.fire({
             icon: "error",
             title: "Error",
+            confirmButtonText: 'Entendido',
             text: error.message || "Algo ha salido mal."
           });
         } else {
           Swal.fire({
             icon: "error",
             title: "Error desconocido",
-             text: "Algo ha salido mal."
+            confirmButtonText: 'Entendido',
+            text: "Algo ha salido mal."
           });
         }
       }
