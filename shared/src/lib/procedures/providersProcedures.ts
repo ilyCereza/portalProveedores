@@ -95,6 +95,9 @@ export const providersProcedures = {
 
             const providers = await prisma.users.findMany({
                 where: {
+                    providers: {
+                        isNot: null
+                    },
                     id_provider: {
                         not: null
                     }
@@ -113,6 +116,13 @@ export const providersProcedures = {
                 }
             });
 
+            const users = providers
+            .filter(u => u.providers !== null)
+            .map(u => ({
+            ...u,
+            providers: u.providers!
+            })) as user[];
+
             if(!providers){
                 throw new TRPCError({
                     code: 'INTERNAL_SERVER_ERROR',
@@ -124,7 +134,7 @@ export const providersProcedures = {
                 status: 'success',
                 message: 'Proveedores.',
                 accomplished: true,
-                providers: providers
+                providers: users
             };
         } catch (error) {
             if (error instanceof PrismaClientKnownRequestError) {
@@ -216,7 +226,18 @@ export const providersProcedures = {
         };
     } 
   ),
-
-
-
 };
+
+
+interface provider{
+  id: number,
+  id_sae: number | null,
+  company: string | null,
+  verified: boolean
+}
+
+interface user{
+  id: number,
+  email: string,
+  providers: provider
+}
