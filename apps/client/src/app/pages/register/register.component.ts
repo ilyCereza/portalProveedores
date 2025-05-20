@@ -91,7 +91,6 @@ export class RegisterComponent {
             confirmButtonText: 'Entendido',
           }).then(
             () => {
-
             this.router.navigate(['/mailToken'], {
             state: {email: userData.email}
             });      

@@ -23,7 +23,8 @@ export class LoginComponent {
     password: new FormControl('', Validators.required)
   });
 
-  constructor(private router: Router,
+  constructor(
+    private router: Router,
     private cookieService: CookieService
   ) {}
 

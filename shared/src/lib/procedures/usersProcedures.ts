@@ -60,14 +60,14 @@ export const userProcedures = {
                 }
             });
 
-            if(verifyExistingUser?.id && verifyExistingUser?.verified == true){
+            if(verifyExistingUser?.id && verifyExistingUser?.verified === true){
                 throw new TRPCError ({
                     code: 'BAD_REQUEST',
                     message: "Este correo ya esta en uso."
                 });
             }
 
-            if(verifyExistingUser?.verified == false){
+            if(verifyExistingUser?.verified === false){
                 const updateUser = await prisma.users.update({
                 where:{
                     id: verifyExistingUser.id
@@ -112,45 +112,61 @@ export const userProcedures = {
         }
 
         try {
-            let rol = 1;
-
-            const checkEmail = await prisma.users.findFirst({
+            const checkEmail = await prisma.admin_emails.findFirst({
                 where:{
                     email: input.email
                 }
             });
 
-            let idProvider = null;
-
-            if(!checkEmail){
-                rol = 0;
+            if(checkEmail){
+                const rol = checkEmail.id_role;
 
                 const provider = await prisma.providers.create({
                     data: {}
                 });
 
-                if(provider){
-                    idProvider = provider.id;
+                if(!provider){
+                    throw new TRPCError({
+                        code: 'INTERNAL_SERVER_ERROR',
+                        message: 'Error al registrar proveedor'
+                    });
+                }
+
+                const user = await prisma.users.create({
+                    data: {
+                        email: input.email,
+                        password: await bcrypt.hash(input.password, 10),
+                        activation_token: activationToken,
+                        expires_at: expiredDate,
+                        id_role: rol,
+                        id_provider: provider.id
+                    }
+                });             
+                
+                if(!user){
+                    throw new TRPCError({
+                        code: 'BAD_REQUEST',
+                        message: 'Usuario no encontrado.'
+                    });
+                }                
+            }else{
+                const user = await prisma.users.create({
+                    data: {
+                        email: input.email,
+                        password: await bcrypt.hash(input.password, 10),
+                        activation_token: activationToken,
+                        expires_at: expiredDate,
+                        id_role: 0
+                    }
+                });
+
+                if(!user){
+                    throw new TRPCError({
+                        code: 'BAD_REQUEST',
+                        message: 'Usuario no encontrado.'
+                    });
                 }
             }            
-
-            const user = await prisma.users.create({
-            data: {
-                email: input.email,
-                password: await bcrypt.hash(input.password, 10),
-                activation_token: activationToken,
-                expires_at: expiredDate,
-                id_role: rol,
-                id_provider: idProvider
-            }
-            });
-
-            if(!user){
-                throw new TRPCError({
-                    code: 'BAD_REQUEST',
-                    message: 'Usuario no encontrado.'
-                });
-            }
 
             console.log(activationUrl);
         

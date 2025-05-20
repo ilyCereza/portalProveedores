@@ -12,6 +12,9 @@ import { VerifyTokenComponent } from './pages/verify-token/verify-token.componen
 import { VerifyAccountComponent } from './pages/verify-account/verify-account.component';
 import { AuthGuard } from './guards/auth.guard';
 import { TokenGuard } from './guards/token/token.guard';
+import { verify } from 'crypto';
+import { FormProviderComponent } from './pages/form-provider/form-provider.component';
+import { ListProviderComponent } from './pages/list-provider/list-provider.component';
 
 export const appRoutes: Route[] = [
   { path: '', component: HomeComponent },
@@ -26,5 +29,7 @@ export const appRoutes: Route[] = [
   { path: 'verifyToken', component: VerifyTokenComponent, canActivate: [TokenGuard] },
   { path: 'changePassword', component: ChangePasswordComponent, canActivate: [TokenGuard] },
   { path: 'verifyAccount', component: VerifyAccountComponent, canActivate: [TokenGuard] },
+  { path: 'formProvider', component: FormProviderComponent},
+  { path: 'listProvider', component: ListProviderComponent},
   { path: '', redirectTo: '/home', pathMatch: 'full'}
 ];

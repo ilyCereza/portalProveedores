@@ -1,0 +1,13 @@
+<main class="w-screen h-screen">
+
+    <section *ngFor="let provider of providers">
+
+        <div *ngIf="provider.providers?.verified">
+            <app-title>{{provider.company}}</app-title>
+            
+
+        </div>
+
+    </section>
+
+</main>

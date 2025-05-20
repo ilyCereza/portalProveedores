@@ -1,1 +1,18 @@
-<p>form-provider works!</p>
+<main class="flex justify-center flex-wrap h-screen w-screen">
+
+    <form [formGroup]="providerForm" (ngSubmit)="providerRequest()" class="flex flex-wrap gap-5 justify-center items-center">
+        <app-title class="text-center w-full">Proceso de verificacion</app-title>
+
+        <app-subtitle>Selecciona tu empresa</app-subtitle>
+        <select class="select" formControlName="provider">
+            <!-- <option disabled selected>Selecciona un proveedor</option> -->
+            <option *ngFor="let provider of providers" [value]="provider.id">
+                {{ provider.name }}
+            </option>
+        </select>
+
+        <app-button [type]="'submit'" [disabled]="providerForm.invalid" class="">Aceptar</app-button>
+    </form>
+    
+</main>
+
