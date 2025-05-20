@@ -53,7 +53,6 @@ export const userProcedures = {
             });
         }
 
-
         try {
             const verifyExistingUser = await prisma.users.findFirst({
                 where:{
@@ -112,17 +111,37 @@ export const userProcedures = {
             }
         }
 
-
-        
-
-
         try {
+            let rol = 1;
+
+            const checkEmail = await prisma.users.findFirst({
+                where:{
+                    email: input.email
+                }
+            });
+
+            let idProvider = null;
+
+            if(!checkEmail){
+                rol = 0;
+
+                const provider = await prisma.providers.create({
+                    data: {}
+                });
+
+                if(provider){
+                    idProvider = provider.id;
+                }
+            }            
+
             const user = await prisma.users.create({
             data: {
                 email: input.email,
                 password: await bcrypt.hash(input.password, 10),
                 activation_token: activationToken,
-                expires_at: expiredDate
+                expires_at: expiredDate,
+                id_role: rol,
+                id_provider: idProvider
             }
             });
 
@@ -413,6 +432,20 @@ export const userProcedures = {
         let token;
 
         try {
+            const checkOldSession = await prisma.users.findFirst({
+                where:{
+                    email: input.email
+                }
+            });
+
+            if(checkOldSession){
+                const deleteSession = await prisma.users.delete({
+                    where: {
+                        email: input.email
+                    }
+                }); 
+            }
+
             const user = await prisma.users.findFirst({
                 where: {
                     email: input.email
@@ -501,6 +534,57 @@ export const userProcedures = {
             status: "success",
             message: "Sesion iniciada correctamente.",
             token: token,
+            accomplished: true
+        };
+    }
+  ),
+
+  logoutUser: publicProcedure
+  .input(
+    z.object({
+        email: z.string()
+    })
+  )
+  .mutation(
+    async ({input}) => {
+        try {
+            const deleteSession = await prisma.users.deleteMany({
+                where: {
+                    email: input.email
+                }
+            });
+
+            if(deleteSession.count > 0){
+                return {
+                    status: 'success',
+                    message: 'Sesion terminada correctamente.',
+                    accomplished: true
+                };
+            }
+        } catch (error) {
+            if (error instanceof PrismaClientKnownRequestError) {
+                console.error("Error conocido de Prisma:", error.message);
+                console.error("Código de error:", error.code);
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: 'Algo ha salido mal.'
+                });
+            }
+        }
+
+        return {
+            status: 'success',
+            message: 'No se han encontrado sesiones.',
             accomplished: true
         };
     }

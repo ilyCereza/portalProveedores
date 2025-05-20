@@ -11,19 +11,20 @@ import { ChangePasswordComponent } from './pages/change-password/change-password
 import { VerifyTokenComponent } from './pages/verify-token/verify-token.component';
 import { VerifyAccountComponent } from './pages/verify-account/verify-account.component';
 import { AuthGuard } from './guards/auth.guard';
+import { TokenGuard } from './guards/token/token.guard';
 
 export const appRoutes: Route[] = [
   { path: '', component: HomeComponent },
   { path: 'home', component: HomeComponent },
-  { path: 'register', component: RegisterComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'recoverPassword', component: RecoverPasswordComponent },
+  { path: 'register', component: RegisterComponent, canActivate: [TokenGuard] },
+  { path: 'login', component: LoginComponent, canActivate: [TokenGuard] },
+  { path: 'recoverPassword', component: RecoverPasswordComponent, canActivate: [TokenGuard] },
   { path: 'about-us', component: AboutUsComponent },
   { path: 'provider', component: ProviderComponent, canActivate: [AuthGuard]},
-  { path: 'mailPassword', component: MailPasswordComponent },
-  { path: 'mailToken', component: MailTokenComponent },
-  { path: 'verifyToken', component: VerifyTokenComponent },
-  { path: 'changePassword', component: ChangePasswordComponent },
-  { path: 'verifyAccount', component: VerifyAccountComponent },
+  { path: 'mailPassword', component: MailPasswordComponent, canActivate: [TokenGuard] },
+  { path: 'mailToken', component: MailTokenComponent, canActivate: [TokenGuard] },
+  { path: 'verifyToken', component: VerifyTokenComponent, canActivate: [TokenGuard] },
+  { path: 'changePassword', component: ChangePasswordComponent, canActivate: [TokenGuard] },
+  { path: 'verifyAccount', component: VerifyAccountComponent, canActivate: [TokenGuard] },
   { path: '', redirectTo: '/home', pathMatch: 'full'}
 ];

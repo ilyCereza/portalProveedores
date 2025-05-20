@@ -26,15 +26,19 @@
     </ul>
 
     <p *ngIf="this.session" class="">
-      {{this.email}}
+      Bienvenido {{this.email}}
     </p>
+
+    <app-button *ngIf="this.session" [routerLink]="'/provider'">Menu</app-button>
+
+    <app-button *ngIf="this.session" (click)="logout()">Cerrar sesion</app-button>
 
     <a
       *ngIf="!this.session"    
       [routerLink]="registerPath"
       class="mt-4 md:mt-0 bg-primary text-base-100 font-semibold px-4 py-2 rounded hover:bg-primary-content"
     >
-      REGISTRO GRATIS
+      Iniciar sesion
     </a>
   </div>
 </nav>

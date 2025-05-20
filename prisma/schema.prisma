@@ -32,7 +32,7 @@ model Admin_emails{
 model Providers{
   id  Int @id @default(autoincrement())
   id_sae Int? @unique
-  company String
+  company String?
   verified Boolean?
   created_at DateTime @default(now())
   updated_at DateTime?

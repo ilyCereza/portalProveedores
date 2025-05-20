@@ -1,9 +1,12 @@
-import { Component, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router'; 
+import { Component, inject, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router'; 
 import { ComponentsModule } from '../../components/components.module';
 import { CommonModule } from '@angular/common';
 import { CookieService } from 'ngx-cookie-service';
 import { UserService } from '../../lib/user/user.service';
+import { TrpcService } from '../../trpc.service';
+import Swal from 'sweetalert2';
+import { TRPCClientError } from '@trpc/client';
 
 @Component({
   selector: 'app-navbar',
@@ -12,21 +15,24 @@ import { UserService } from '../../lib/user/user.service';
 })
 export class NavbarComponent implements OnInit {
   navItems = [
-    { label: 'INICIO', path: '/inicio' },
-    { label: 'NOSOTROS', path: '/nosotros' },
+    { label: 'INICIO', path: '/home' },
+    { label: 'NOSOTROS', path: '/about-us' },
     { label: 'SERVICIOS', path: '/servicios' },
     { label: 'BLOG', path: '/blog' },
     { label: 'CONTACTO', path: '/contacto' }
   ];
 
-  registerPath = '/registro';
+  private trpc = inject(TrpcService);
+
+  registerPath = '/login';
   
   session = false;
   email = ''; 
 
   constructor(
     private cookieService: CookieService,
-    private userService: UserService
+    private userService: UserService,
+    private router: Router
   ) { }
 
   ngOnInit(){
@@ -45,7 +51,36 @@ export class NavbarComponent implements OnInit {
         this.email = data.email;
       }
     } catch (error) {
-      console.log("Error");
+      console.log("No hay usuario");
+    }
+  }
+
+  async logout(){
+    try {
+      const request = await this.trpc.client.procedures.logoutUser.mutate({
+        email: this.email
+      });
+
+      if(request.accomplished == true){
+        this.cookieService.delete('sessionToken');
+        this.router.navigate(['/home']);
+      }
+    } catch (error) {
+      if (error instanceof TRPCClientError) {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          confirmButtonText: 'Entendido',
+          text: error.message || "Algo ha salido mal."
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Error desconocido",
+          confirmButtonText: 'Entendido',
+          text: "Algo ha salido mal."
+        });
+      }            
     }
   }
 
