@@ -15,7 +15,7 @@ datasource db {
 
 model Roles{
   id  Int @id @default(autoincrement())
-  rol String
+  rol String @unique
   created_at DateTime @default(now())
   updated_at DateTime? 
   

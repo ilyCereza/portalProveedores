@@ -6,7 +6,7 @@
         <app-subtitle>Selecciona tu empresa</app-subtitle>
         <select class="select" formControlName="provider">
             <!-- <option disabled selected>Selecciona un proveedor</option> -->
-            <option *ngFor="let provider of providers" [value]="provider.id">
+            <option *ngFor="let provider of providers" [value]=provider.id>
                 {{ provider.name }}
             </option>
         </select>

@@ -118,8 +118,19 @@ export const userProcedures = {
                 }
             });
 
-            if(checkEmail){
-                const rol = checkEmail.id_role;
+            if(!checkEmail){
+                const providerRol = await prisma.roles.findFirst({
+                    where:{
+                        rol: 'provider'
+                    }
+                });
+
+                if(!providerRol){
+                    throw new TRPCError({
+                        code: 'INTERNAL_SERVER_ERROR',
+                        message: 'Rol no encontrado.'
+                    });
+                }
 
                 const provider = await prisma.providers.create({
                     data: {}
@@ -138,7 +149,7 @@ export const userProcedures = {
                         password: await bcrypt.hash(input.password, 10),
                         activation_token: activationToken,
                         expires_at: expiredDate,
-                        id_role: rol,
+                        id_role: providerRol.id,
                         id_provider: provider.id
                     }
                 });             
@@ -150,13 +161,15 @@ export const userProcedures = {
                     });
                 }                
             }else{
+                
+
                 const user = await prisma.users.create({
                     data: {
                         email: input.email,
                         password: await bcrypt.hash(input.password, 10),
                         activation_token: activationToken,
                         expires_at: expiredDate,
-                        id_role: 0
+                        id_role: checkEmail.id_role
                     }
                 });
 
@@ -448,20 +461,6 @@ export const userProcedures = {
         let token;
 
         try {
-            const checkOldSession = await prisma.users.findFirst({
-                where:{
-                    email: input.email
-                }
-            });
-
-            if(checkOldSession){
-                const deleteSession = await prisma.users.delete({
-                    where: {
-                        email: input.email
-                    }
-                }); 
-            }
-
             const user = await prisma.users.findFirst({
                 where: {
                     email: input.email
@@ -474,6 +473,22 @@ export const userProcedures = {
                     message: "Usuario  no encontrado."
                 });
             }
+
+            const checkOldSession = await prisma.sessionLog.findFirst({
+                where:{
+                    id_user: user.id
+                }
+            });
+
+            if(checkOldSession && !user.id){
+                const deleteSession = await prisma.sessionLog.delete({
+                    where: {
+                        id: checkOldSession.id
+                    }
+                }); 
+            }
+
+            
 
             if(!await bcrypt.compare(input.password, user.password)){
                 throw new TRPCError ({
@@ -564,9 +579,22 @@ export const userProcedures = {
   .mutation(
     async ({input}) => {
         try {
-            const deleteSession = await prisma.users.deleteMany({
+            const user = await prisma.users.findFirst({
                 where: {
                     email: input.email
+                }
+            });
+
+            if(!user){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: 'Usuario no encontrado.'
+                });
+            }
+
+            const deleteSession = await prisma.sessionLog.deleteMany({
+                where: {
+                    id_user: user.id
                 }
             });
 
@@ -658,7 +686,12 @@ export const userProcedures = {
                     id: session.id_user
                 },
                 select:{
-                    email: true
+                    email: true,
+                    roles: {
+                        select: {
+                            rol: true
+                        }
+                    },
                 }
             });
 

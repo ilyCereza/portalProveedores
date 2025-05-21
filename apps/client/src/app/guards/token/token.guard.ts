@@ -16,6 +16,7 @@ export class TokenGuard implements CanActivate {
     try {
       const token = this.CookieService.get('sessionToken');
       if(token){
+        this.router.navigate(['/home']);
         return false;
       }      
     } catch (error) {

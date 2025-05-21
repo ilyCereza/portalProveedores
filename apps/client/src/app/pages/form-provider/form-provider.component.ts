@@ -42,8 +42,12 @@ export class FormProviderComponent implements OnInit{
   ){}
 
   ngOnInit(){
+    this.getEmail();
+  }
+
+  async getEmail(){
     try {
-      this.userService.requestUserData();
+      await this.userService.requestUserData();
       const data = this.userService.getUserData();
 
       if(data.validSession == true){
@@ -57,18 +61,36 @@ export class FormProviderComponent implements OnInit{
           email: null
         });
       }
+      console.log(this.providerForm.value);
     } catch (error) {
       console.log(error);
     }
   }
 
   async providerRequest(){
-    const data = this.providerForm.value;
-    const name = this.providers.find(provider => provider.id === data.provider)?.name;
+    const formData = this.providerForm.value;
 
-    if(data.email && data.provider && name){
+    let name = null;
+
+    let data;
+
+    if(formData.provider){
+      data = 
+        {
+          provider: +formData.provider,
+          email: formData.email
+        };
+
+      name = this.providers[data.provider].name;
+    }
+
+    console.log(data);
+    console.log(name);
+
+    if(data && data.email && data.provider && name){
 
       try {
+        console.log('Alo');
         const request = await this.trpc.client.procedures.providerVerifyRequest.mutate({
           email: data.email,
           id_sae: data.provider,

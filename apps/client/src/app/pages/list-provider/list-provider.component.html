@@ -19,7 +19,7 @@
 
     <section *ngFor="let provider of providers">
 
-        <div *ngIf="!provider.providers.verified">
+        <div *ngIf="!provider.providers.verified || !provider.providers.id">
             <app-title>{{provider.providers.company}}</app-title>
 
             <app-subtitle>Correo: {{provider.email}}</app-subtitle>

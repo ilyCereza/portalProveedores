@@ -61,9 +61,9 @@ export class NavbarComponent implements OnInit {
         email: this.email
       });
 
-      if(request.accomplished == true){
+      if(request.accomplished === true){
         this.cookieService.delete('sessionToken');
-        this.router.navigate(['/home']);
+        this.router.navigate(['']);
       }
     } catch (error) {
       if (error instanceof TRPCClientError) {
