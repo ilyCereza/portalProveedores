@@ -38,6 +38,9 @@ export class UserService {
       //   text: "Error al validar usuario."
       // });
 
+      this.userDataSubject.next('');
+      this.sessionDataSubject.next(false);
+
       console.log(".");
     }
   }
@@ -51,6 +54,11 @@ export class UserService {
       validSession: this.sessionDataSubject.getValue(),
       email: this.userDataSubject.getValue()
     };
+  }
+
+  deleteUserData(){
+      this.userDataSubject.next('');
+      this.sessionDataSubject.next(false);
   }
 
 }

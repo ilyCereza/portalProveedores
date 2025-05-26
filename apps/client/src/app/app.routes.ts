@@ -20,7 +20,6 @@ import { AdminGuard } from './guards/admin/admin.guard';
 
 export const appRoutes: Route[] = [
   { path: '', component: HomeComponent },
-  { path: 'home', component: HomeComponent },
   { path: 'register', component: RegisterComponent, canActivate: [TokenGuard] },
   { path: 'login', component: LoginComponent, canActivate: [TokenGuard] },
   { path: 'recoverPassword', component: RecoverPasswordComponent, canActivate: [TokenGuard] },
@@ -33,5 +32,4 @@ export const appRoutes: Route[] = [
   { path: 'verifyAccount', component: VerifyAccountComponent, canActivate: [TokenGuard] },
   { path: 'formProvider', component: FormProviderComponent, canActivate: [ProviderGuard]},
   { path: 'listProvider', component: ListProviderComponent, canActivate: [AdminGuard]},
-  { path: '', redirectTo: '/home', pathMatch: 'full'}
 ];

@@ -22,18 +22,18 @@ export class FormProviderComponent implements OnInit{
   private trpc = inject(TrpcService);
 
   providerForm = new FormGroup({
-    provider: new FormControl(0 , Validators.required),
+    provider: new FormControl('' , Validators.required),
     email: new FormControl('' , Validators.required)
   });
 
   providers = [
     {
       name: "Patitos S.A. C.V.",
-      id: 0
+      id: '0'
     },
     {
       name: "Plasticos S.A. C.V.",
-      id: 1      
+      id: '1'      
     }
   ]; 
 
@@ -77,15 +77,18 @@ export class FormProviderComponent implements OnInit{
     if(formData.provider){
       data = 
         {
-          provider: +formData.provider,
+          provider: formData.provider,
           email: formData.email
         };
 
-      name = this.providers[data.provider].name;
+      name = this.providers[+data.provider].name;
+    }else{
+      alert("xd");
     }
 
-    console.log(data);
-    console.log(name);
+    console.log("data:");
+    console.log(data);    
+    console.log("name:" + name);
 
     if(data && data.email && data.provider && name){
 
@@ -93,7 +96,7 @@ export class FormProviderComponent implements OnInit{
         console.log('Alo');
         const request = await this.trpc.client.procedures.providerVerifyRequest.mutate({
           email: data.email,
-          id_sae: data.provider,
+          id_sae: data.provider + " ",
           company: name
         });
 
@@ -124,6 +127,8 @@ export class FormProviderComponent implements OnInit{
           });
         }        
       }
+    }else{
+      alert("a");
     }
   }
 }

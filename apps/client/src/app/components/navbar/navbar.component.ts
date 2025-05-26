@@ -44,11 +44,14 @@ export class NavbarComponent implements OnInit {
     try {
       await this.userService.requestUserData();
 
-      const data = this.userService.getUserData();
+      const data = await this.userService.getUserData();
 
       if(data.validSession == true && data.email){
         this.session = true;
         this.email = data.email;
+      }else{
+        this.session = false;
+        this.email = '';
       }
     } catch (error) {
       console.log("No hay usuario");
@@ -63,7 +66,15 @@ export class NavbarComponent implements OnInit {
 
       if(request.accomplished === true){
         this.cookieService.delete('sessionToken');
-        this.router.navigate(['']);
+        this.userService.deleteUserData();
+        this.session = false;
+        this.email = '';
+        
+        const currentUrl = this.router.url;
+        
+        this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+          this.router.navigate([currentUrl]);
+        });
       }
     } catch (error) {
       if (error instanceof TRPCClientError) {

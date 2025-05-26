@@ -1,32 +1,64 @@
-<main class="w-screen h-screen">
+<main class="w-screen h-screen flex justify-center flex-wrap p-5 gap-5">
 
-    <app-title>Solicitudes</app-title>
+    <section class="w-full list p-2 bg-base-200 rounded-2xl shadow-2xl">
 
-    <section *ngFor="let provider of providers">
+        <app-title class="w-full text-center tracking-wide">Solicitudes</app-title>
 
-        <div *ngIf="provider.providers.verified">
-            <app-title>{{provider.providers.company}}</app-title>
+        <table class="table">
 
-            <app-subtitle>Correo: {{provider.email}}</app-subtitle>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Empresa</th>
+                    <th>Correo</th>
+                    <th></th>
+                </tr>
+            </thead>
 
-            <app-button (click)="approveProvider(provider.email)"></app-button>
-        </div>
+            <tbody>
+                <tr *ngFor="let provider of providers">
+                    <th *ngIf="provider.providers.verified === false">{{provider.id}}</th>
+                    <td *ngIf="provider.providers.verified === false">{{provider.providers.company}}</td>
+                    <td *ngIf="provider.providers.verified === false">{{provider.email}}</td>
+                    <td *ngIf="provider.providers.verified=== false ">
+                        <app-button (click)="approveProvider(provider.email)">Verificar</app-button>
+                    </td>                
+                </tr>
+            </tbody>
+
+        </table>
 
     </section>
 
 
-    <app-title>Proveedores</app-title>
 
-    <section *ngFor="let provider of providers">
 
-        <div *ngIf="!provider.providers.verified || !provider.providers.id">
-            <app-title>{{provider.providers.company}}</app-title>
+    <section class="w-full p-2 bg-base-200 rounded-2xl shadow-2xl">
 
-            <app-subtitle>Correo: {{provider.email}}</app-subtitle>
+        <app-title class="w-full text-center border-b-2">Proveedores aprovados</app-title>
 
-        </div>
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Empresa</th>
+                    <th>Correo</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr *ngFor="let provider of providers">
+                    <th *ngIf="provider.providers.verified">{{provider.id}}</th>
+                    <td *ngIf="provider.providers.verified">{{provider.providers.company}}</td>
+                    <td *ngIf="provider.providers.verified">{{provider.email}}</td>                
+                </tr>
+            </tbody>
+
+        </table>
 
     </section>
-    
+
+        
 
 </main>

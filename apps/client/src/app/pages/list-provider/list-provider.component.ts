@@ -90,7 +90,7 @@ export class ListProviderComponent implements OnInit {
 
 interface provider{
   id: number,
-  id_sae: number | null,
+  id_sae: string | null,
   company: string | null,
   verified: boolean
 }

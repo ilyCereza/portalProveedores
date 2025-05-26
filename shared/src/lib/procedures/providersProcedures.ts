@@ -10,7 +10,7 @@ export const providersProcedures = {
   .input(
     z.object({
         email: z.string(),
-        id_sae: z.number(),
+        id_sae: z.string(),
         company: z.string()
     })
   )
@@ -226,12 +226,13 @@ export const providersProcedures = {
         };
     } 
   ),
+
 };
 
 
 interface provider{
   id: number,
-  id_sae: number | null,
+  id_sae: string | null,
   company: string | null,
   verified: boolean
 }

@@ -27,13 +27,14 @@ export class AdminGuard implements CanActivate {
       if(verify.accomplished === true && verify.user.roles?.rol === 'admin'){
         return true;
       }else{
+        this.router.navigate(['']);
         return false;
       }
 
       
     } catch (error) {
       // this.cookieService.delete('sessionToken');
-      this.router.navigate(['/home']);
+      this.router.navigate(['']);
       return false;
     }
   }

@@ -28,7 +28,7 @@ export class AuthGuard implements CanActivate {
       
     } catch (error) {
       this.cookieService.delete('sessionToken');
-      this.router.navigate(['/home']);
+      this.router.navigate(['']);
       return false;
     }
   }
