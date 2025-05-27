@@ -2,11 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import * as trpcExpress from '@trpc/server/adapters/express';
 import path from 'path';
-
-// --- Import the appRouter INSTANCE from the library ---
+import { sendClientCertRequest } from '@portal-proveedores/shared';
 import { appRouter } from '@portal-proveedores/shared';
+import { prisma } from 'shared/src/lib/prisma';
 
-// Define context (can be empty if not needed)
 const createContext = ({
   req,
   res,
@@ -14,22 +13,19 @@ const createContext = ({
 
 const app = express();
 
-// --- Middleware ---
-app.use(cors({ origin: 'http://localhost:4200' })); // Adjust port if needed
+app.use(cors({ origin: 'http://localhost:4200' }));
 
-// --- tRPC Endpoint ---
 app.use(
   '/trpc',
   trpcExpress.createExpressMiddleware({
-    router: appRouter, // Use the imported router
+    router: appRouter,
     createContext,
   })
 );
 
-// --- Standard Express Setup ---
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
-const port = process.env.PORT || 3333;
+const port = process.env.PORT_SERVER || 3333;
 const server = app.listen(port, () => {
   console.log(`Express server with tRPC listening at http://localhost:${port}`);
 });
