@@ -15,11 +15,8 @@ import { TRPCClientError } from '@trpc/client';
 })
 export class NavbarComponent implements OnInit {
   navItems = [
-    { label: 'INICIO', path: '/home' },
+    { label: 'INICIO', path: '' },
     { label: 'NOSOTROS', path: '/about-us' },
-    { label: 'SERVICIOS', path: '/servicios' },
-    { label: 'BLOG', path: '/blog' },
-    { label: 'CONTACTO', path: '/contacto' }
   ];
 
   private trpc = inject(TrpcService);

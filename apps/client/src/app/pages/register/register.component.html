@@ -1,6 +1,6 @@
-<main class="bg-secondary-content p-0 m-0 w-full h-full min-w-full">
+<main class="bg-base-100 p-0 m-0 w-full h-full min-w-full">
 
-    <div class="bg-primary-content h-2/6 w-full lg:h-full lg:w-2/6 absolute md:right-0">
+    <div class="bg-primary h-2/6 w-full lg:h-full lg:w-2/6 absolute md:right-0">
     </div>
 
     <section class="w-full h-screen relative p-5 lg:flex lg:flex-row-reverse lg:justify-center lg:items-center lg:gap-5">
@@ -91,7 +91,7 @@
                         <img [src]="srcValues[passwordVisibility]" alt="">
                       </button> -->
 
-                      <div class="join-item bg-success pl-2 pr-2 rounded-r-md">
+                      <div class="join-item bg-primary pl-2 pr-2 rounded-r-md">
                         <label class="swap swap-rotate h-full w-full">
                           <input type="checkbox" (click)="passwordVisibility = changeVisibility(passwordVisibility)"/>
 
@@ -152,7 +152,7 @@
                         <img [src]="srcValues[confirmPasswordVisibility]" alt="">
                       </button> -->
                       
-                      <div class="join-item bg-success pl-2 pr-2 rounded-r-md">
+                      <div class="join-item bg-primary pl-2 pr-2 rounded-r-md">
                         <label class="swap swap-rotate h-full w-full">
                           <input type="checkbox" (click)="confirmPasswordVisibility = changeVisibility(confirmPasswordVisibility)"/>
 
@@ -172,7 +172,7 @@
 
                 <app-button class="w-full" [type]="'submit'" [disabled]="registerForm.invalid">Continuar</app-button>
                 
-                <app-link routerLink="/login">Iniciar sesion</app-link>
+                <app-link routerLink="/login" class="text-primary">Iniciar sesion</app-link>
 
             </form>    
 

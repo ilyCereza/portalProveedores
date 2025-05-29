@@ -4,17 +4,12 @@ import Swal from 'sweetalert2';
 import { TRPCClientError } from '@trpc/client';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { TitleComponent } from "../../components/title/title.component";
 import { ComponentsModule } from "../../components/components.module";
-import { SubtitleComponent } from "../../components/subtitle/subtitle.component";
 
 @Component({
   imports: [
     CommonModule,
-    TitleComponent,
     ComponentsModule,
-    TitleComponent,
-    SubtitleComponent
 ],
   templateUrl: './list-provider.component.html'
 })

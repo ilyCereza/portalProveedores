@@ -116,12 +116,12 @@ export const providersProcedures = {
                 }
             });
 
-            const users = providers
-            .filter(u => u.providers !== null)
-            .map(u => ({
-            ...u,
-            providers: u.providers!
-            })) as user[];
+            const users = (providers as user[])
+            .filter((u): u is user & { providers: provider } => u.providers !== null)
+            .map((u) => ({
+                ...u,
+                providers: u.providers
+            }));
 
             if(!providers){
                 throw new TRPCError({
@@ -240,5 +240,5 @@ interface provider{
 interface user{
   id: number,
   email: string,
-  providers: provider
+  providers: provider | null
 }

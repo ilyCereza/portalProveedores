@@ -6,6 +6,7 @@ import { SubtitleComponent } from './subtitle/subtitle.component';
 import { TextComponent } from './text/text.component';
 import { LinkComponent } from './link/link.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { MenuComponent } from './menu/menu.component';
 
 
 @NgModule({
@@ -17,7 +18,8 @@ import { ReactiveFormsModule } from '@angular/forms';
     SubtitleComponent,
     TextComponent,
     LinkComponent,
-    ReactiveFormsModule  
+    ReactiveFormsModule,
+    MenuComponent
   ],
   exports: [
     ButtonComponent,
@@ -25,7 +27,8 @@ import { ReactiveFormsModule } from '@angular/forms';
     SubtitleComponent,
     TextComponent,
     LinkComponent,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    MenuComponent
   ]
 
 })

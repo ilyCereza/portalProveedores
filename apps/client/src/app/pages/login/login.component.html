@@ -1,6 +1,6 @@
-<main class="bg-secondary-content p-0 m-0 w-full h-full min-w-full">
+<main class="bg-base-100 p-0 m-0 w-full h-full min-w-full">
 
-    <div class="bg-primary-content h-2/6 w-full lg:h-full lg:w-2/6 absolute md:right-0">
+    <div class="bg-primary h-2/6 w-full lg:h-full lg:w-2/6 absolute md:right-0">
     </div>
 
     <section class="w-full h-screen relative p-5 lg:flex lg:flex-row-reverse lg:justify-center lg:items-center lg:gap-5">
@@ -11,7 +11,7 @@
 
         <article class="lg:w-2/6 ">
 
-            <app-title>Inicio de sesion</app-title>
+            <app-title class="text-base-content">Inicio de sesion</app-title>
 
             <form class="flex flex-wrap gap-5 mt-5 justify-center" [formGroup]="loginForm" (ngSubmit)="tryLogin()">
     
@@ -78,11 +78,11 @@
                 </div>
 
 
-                <app-link class="w-full" routerLink="/recoverPassword">Haz olvidado tu contraseña?</app-link>
+                <app-link class="w-full text-primary" routerLink="/recoverPassword">Haz olvidado tu contraseña?</app-link>
 
                 <app-button class="w-full" [disabled]="loginForm.invalid" [type]="'submit'">Continuar</app-button>
 
-                <app-link routerLink="/register">
+                <app-link routerLink="/register" class="text-primary">
                     Registrate
                 </app-link>
               </form>    

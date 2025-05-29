@@ -33,3 +33,4 @@ export const appRoutes: Route[] = [
   { path: 'formProvider', component: FormProviderComponent, canActivate: [ProviderGuard]},
   { path: 'listProvider', component: ListProviderComponent, canActivate: [AdminGuard]},
 ];
+
