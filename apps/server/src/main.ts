@@ -2,9 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import * as trpcExpress from '@trpc/server/adapters/express';
 import path from 'path';
-import { sendClientCertRequest } from '@portal-proveedores/shared';
 import { appRouter } from '@portal-proveedores/shared';
-import { prisma } from 'shared/src/lib/prisma';
 
 const createContext = ({
   req,
