@@ -81,6 +81,46 @@ export class ListProviderComponent implements OnInit {
 
   }
 
+  async deleteProvider (email: string){
+    try {
+      const request = await this.trpc.client.procedures.deleteProviderRequest.mutate({
+        email: email
+      });
+
+      if(request.accomplished){
+        Swal.fire({
+          icon: "success",
+          title: 'Solicitud eliminada',
+          text: 'Notificar al usuario para una nueva verificacion.',
+          timer: 10000,
+          timerProgressBar: true,
+          confirmButtonText: 'Entendido',
+        }).then(
+          () => {
+            this.router.navigate(['/listProvider']);
+          }
+        );
+      }
+
+    } catch (error) {
+      if (error instanceof TRPCClientError) {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          confirmButtonText: 'Entendido',
+          text: error.message || "Algo ha salido mal."
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Error desconocido",
+          confirmButtonText: 'Entendido',
+          text: "Algo ha salido mal."
+        });
+      }     
+    }
+  }
+
 }
 
 interface provider{

@@ -16,9 +16,10 @@
             <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
             <ul class="menu bg-base-200 text-base-content min-h-full w-80 p-4">
             <!-- Sidebar content here -->
-            <li><app-link routerLink="">Inicio</app-link></li>
-            <li><app-link routerLink="/listProvider">Lista de proveedores</app-link></li>
-            <li><app-link routerLink="/formProvider">Formulario de proveedor</app-link></li>
+                <li *ngFor="let route of routes"><app-link [routerLink]="route.route">{{route.name}}</app-link></li>
+
+                <!-- <li><app-link routerLink="/listProvider">Lista de proveedores</app-link></li>
+                <li><app-link routerLink="/formProvider">Formulario de proveedor</app-link></li> -->
             </ul>
         </div>
     </div>

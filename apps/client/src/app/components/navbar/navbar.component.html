@@ -29,7 +29,7 @@
       Bienvenido {{this.email}}
     </p>
 
-    <app-button *ngIf="this.session" [routerLink]="'/provider'">Menu</app-button>
+    <app-button *ngIf="this.session" (click)="goToDashboard()">Menu</app-button>
 
     <app-button *ngIf="this.session" (click)="logout()">Cerrar sesion</app-button>
 

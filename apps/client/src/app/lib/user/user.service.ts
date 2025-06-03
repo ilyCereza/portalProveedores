@@ -15,6 +15,9 @@ export class UserService {
   private sessionDataSubject = new BehaviorSubject<boolean>(false);
   sessionData$ = this.userDataSubject.asObservable();
 
+  private roleDataSubject = new BehaviorSubject<string | null>(null);
+  roleDataSubject$ = this.userDataSubject.asObservable();
+
   private trpc = inject(TrpcService);
 
   constructor(private cookieService: CookieService) { }
@@ -30,6 +33,7 @@ export class UserService {
 
       this.userDataSubject.next(user.user.email);
       this.sessionDataSubject.next(true);
+      this.roleDataSubject.next(user.user.roles.rol);
 
     } catch (error) {
       // Swal.fire({
@@ -52,13 +56,15 @@ export class UserService {
   getUserData() {
     return {
       validSession: this.sessionDataSubject.getValue(),
-      email: this.userDataSubject.getValue()
+      email: this.userDataSubject.getValue(),
+      role: this.roleDataSubject.getValue()
     };
   }
 
   deleteUserData(){
       this.userDataSubject.next('');
       this.sessionDataSubject.next(false);
+      this.roleDataSubject.next('');
   }
 
 }

@@ -43,8 +43,8 @@ model Providers{
 
 model Users {
   id  Int @id @default(autoincrement())
-  roles Roles? @relation(fields: [id_role], references: [id])
-  id_role Int?
+  roles Roles @relation(fields: [id_role], references: [id])
+  id_role Int
   email String @unique
   password String
   activation_token String? @unique

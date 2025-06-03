@@ -1,22 +1,60 @@
-import { Component } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 
-import { ComponentsModule } from '../components.module';
-import { TitleComponent } from '../title/title.component';
 import { LinkComponent } from "../link/link.component";
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-menu',
   imports: [
-    TitleComponent,
-    LinkComponent
+    LinkComponent,
+    RouterLink,
+    CommonModule
 ],
   templateUrl: './menu.component.html'
 })
-export class MenuComponent {
+export class MenuComponent implements OnInit {
+  @Input() role: string | null = null;
+
+  routes = [
+    {
+      name: '',
+      route: ''
+    }
+  ]
 
   constructor(
     private router: Router
-  ) { }
+  ) { 
+    
+  }
+
+  ngOnInit(){
+    if(this.role == 'admin'){
+      this.routes = [
+        {
+          name: 'Inicio',
+          route: ''
+        },
+        {
+          name: 'Lista de proveedores',
+          route: '/listProvider'
+        }
+      ];
+    }else{
+      if(this.role == 'provider'){
+          this.routes = [
+          {
+            name: 'Inicio',
+            route: ''
+          },
+          {
+            name: 'Formulario de verificacion',
+            route: '/formProvider'
+          }
+        ];
+      }
+    }
+  }
 
 }

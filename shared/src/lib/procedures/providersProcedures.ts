@@ -277,6 +277,77 @@ export const providersProcedures = {
     } 
   ),
 
+  deleteProviderRequest: publicProcedure
+  .input(
+    z.object({
+        email: z.string()
+    })
+  ).mutation(
+    async ({input}) => {
+        try {
+            const user = await prisma.users.findFirst({
+                where:{
+                    email: input.email,
+                    id_provider: {
+                        not: null
+                    }
+                }
+            });
+
+            if(!user || !user.id_provider){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: 'Usuario no encontrado.'
+                });
+            }
+
+            const deleteProvider = await prisma.providers.update({
+                where: {
+                    id: user.id_provider
+                },
+                data: {
+                    company: null,
+                    id_sae: null,
+                    verified: false
+                }
+            });
+
+            if(!deleteProvider.id){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: 'Proveedor no actualizado.'
+                });
+            }
+
+            return {
+                status: 'success',
+                message: 'Solicitud completada.',
+                accomplished: true
+            };
+
+        } catch (error) {
+            if (error instanceof PrismaClientKnownRequestError) {
+                console.error("Error conocido de Prisma:", error.message);
+                console.error("Código de error:", error.code);
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Algo ha salido mal.'
+                });
+            }      
+        }
+    }
+  )
+
 };
 
 

@@ -25,6 +25,7 @@ export class NavbarComponent implements OnInit {
   
   session = false;
   email = ''; 
+  role = '';
 
   constructor(
     private cookieService: CookieService,
@@ -43,9 +44,10 @@ export class NavbarComponent implements OnInit {
 
       const data = await this.userService.getUserData();
 
-      if(data.validSession == true && data.email){
+      if(data.validSession == true && data.email && data.role){
         this.session = true;
         this.email = data.email;
+        this.role = data.role;
       }else{
         this.session = false;
         this.email = '';
@@ -92,4 +94,14 @@ export class NavbarComponent implements OnInit {
     }
   }
 
+  goToDashboard(){
+    console.log('role:' + this.role);
+    if(this.role == 'admin'){
+      this.router.navigate(['/listProvider']);
+    }else{
+      if(this.role == 'provider'){
+        this.router.navigate(['/formProvider']);
+      }      
+    }
+  }
 }

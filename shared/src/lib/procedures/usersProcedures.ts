@@ -642,8 +642,6 @@ export const userProcedures = {
   )
   .mutation(
     async ({input}) => {
-        let user;
-
         try {
             const session = await prisma.sessionLog.findFirst({
                 where:{
@@ -702,7 +700,12 @@ export const userProcedures = {
                 });
             }
 
-            user = userData;
+            return {
+                status: 'success',
+                message: 'Token valido.',
+                user: userData,
+                accomplished: true
+            };
         } catch (error) {
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
@@ -723,13 +726,6 @@ export const userProcedures = {
                 });
             }
         }
-
-        return {
-            status: 'success',
-            message: 'Token valido.',
-            user: user,
-            accomplished: true
-        };
     }
   ),
 
