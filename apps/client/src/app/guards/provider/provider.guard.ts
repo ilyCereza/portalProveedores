@@ -26,7 +26,7 @@ export class ProviderGuard implements CanActivate {
 
       console.log(verify.user.roles?.rol);
 
-      if(verify.accomplished === true && verify.user.roles?.rol === 'provider'){
+      if(verify.accomplished === true && verify.user.roles?.rol === 'provider' && verify.user.providers?.id_sae === null && verify.user.providers?.verified === false){
         return true;
       }else{
         this.router.navigate(['']);

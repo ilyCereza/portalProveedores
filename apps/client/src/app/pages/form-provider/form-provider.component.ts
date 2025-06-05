@@ -21,9 +21,15 @@ export class FormProviderComponent implements OnInit{
 
   private trpc = inject(TrpcService);
 
+  search = false;
+
   providerForm = new FormGroup({
     provider: new FormControl('' , Validators.required),
     email: new FormControl('' , Validators.required)
+  });
+
+  searchForm = new FormGroup({
+    name: new FormControl('' , Validators.required),
   });
 
   providers: Cliente[] = []; 
@@ -62,6 +68,51 @@ export class FormProviderComponent implements OnInit{
 
     } catch (error) {
       console.log(error);
+    }
+  }
+
+  async providerSearch(){
+    const formData = this.searchForm.value;
+
+    if(formData.name){
+      try {
+        const request = await this.trpc.client.procedures.getProvidersFromDB.query({
+          name: formData.name
+        });
+
+        if(request.accomplished === true){
+          if(request.providers.length > 0){
+            this.providers = request.providers;
+            this.search = true;
+          }else{
+            Swal.fire({
+              icon: "error",
+              title: "Error",
+              confirmButtonText: 'Entendido',
+              text: "No se encontraron proveedores."
+            });
+            this.search = false;
+          }
+          
+        }
+
+      } catch (error) {
+        if (error instanceof TRPCClientError) {
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            confirmButtonText: 'Entendido',
+            text: error.message || "Algo ha salido mal."
+          });
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Error desconocido",
+            confirmButtonText: 'Entendido',
+            text: "Algo ha salido mal."
+          });
+        }       
+      }
     }
   }
 

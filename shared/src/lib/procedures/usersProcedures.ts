@@ -464,6 +464,15 @@ export const userProcedures = {
             const user = await prisma.users.findFirst({
                 where: {
                     email: input.email
+                },
+                select: {
+                    id: true,
+                    password: true,
+                    roles: {
+                        select:{
+                            rol: true
+                        }
+                    }
                 }
             });
 
@@ -540,6 +549,14 @@ export const userProcedures = {
 
             token = generateToken;
 
+            return {
+                status: "success",
+                message: "Sesion iniciada correctamente.",
+                token: token,
+                user: user,
+                accomplished: true
+            };
+
         } catch (error) {
             if (error instanceof PrismaClientKnownRequestError) {
                 console.error("Error conocido de Prisma:", error.message);
@@ -561,12 +578,6 @@ export const userProcedures = {
             }
         }
 
-        return {
-            status: "success",
-            message: "Sesion iniciada correctamente.",
-            token: token,
-            accomplished: true
-        };
     }
   ),
 
@@ -690,6 +701,13 @@ export const userProcedures = {
                             rol: true
                         }
                     },
+                    providers: {
+                        select:{
+                            company: true,
+                            id_sae: true,
+                            verified: true
+                        } 
+                    }
                 }
             });
 

@@ -2,10 +2,20 @@
 
 <main class="flex justify-center flex-wrap h-screen w-screen">
 
-    <form [formGroup]="providerForm" (ngSubmit)="providerRequest()" class="flex flex-wrap gap-5 justify-center items-center">
+    <form [formGroup]="searchForm" (ngSubmit)="providerSearch()" class="flex flex-wrap gap-5 justify-center items-center w-full bg-base-200 rounded-2xl shadow-2xl">
+
         <app-title class="text-center w-full">Proceso de verificacion</app-title>
 
-        <app-subtitle>Selecciona tu empresa</app-subtitle>
+        <app-subtitle class="w-full text-center">1- Busca tu empresa</app-subtitle>
+        
+        <input type="text" placeholder="Nombre" class="input" formControlName="name" />
+
+        <app-button [type]="'submit'" [disabled]="searchForm.invalid" class="">Buscar</app-button>
+    </form>
+
+    <form [formGroup]="providerForm" (ngSubmit)="providerRequest()" class="flex flex-wrap gap-5 justify-center items-center" *ngIf="this.search">
+
+        <app-subtitle>2- Selecciona tu empresa</app-subtitle>
         <select class="select" formControlName="provider">
             <!-- <option disabled selected>Selecciona un proveedor</option> -->
             <option *ngFor="let provider of providers" [value]=provider.CLAVE>

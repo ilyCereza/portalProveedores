@@ -1,9 +1,13 @@
-import { z } from 'zod';
+import { string, z } from 'zod';
 import { publicProcedure } from './../trpc';
 import { prisma } from './../prisma';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { TRPCError } from '@trpc/server';
 import { sendClientCertRequest } from '../api';
+import { getConnection } from './../mssql';
+import * as sql from 'mssql';
+
+const pool = getConnection();
 
 export const providersProcedures = {
 
@@ -346,8 +350,49 @@ export const providersProcedures = {
             }      
         }
     }
-  )
+  ),
 
+  getProvidersFromDB: publicProcedure
+  .input(
+    z.object({
+        name: z.string()
+    })
+  )
+  .query(
+    async (input) => {
+        try {
+            const result = await (await pool).request()
+            .input('name', sql.VarChar, `%${input.input.name}%`)
+            .input('lower', sql.VarChar, `%${input.input.name.toLowerCase()}%`)
+            .input('upper', sql.VarChar, `%${input.input.name.toUpperCase()}%`)
+            .query(`
+                SELECT *
+                FROM PROV01
+                WHERE NOMBRE LIKE @name
+                OR NOMBRE LIKE @lower
+                OR NOMBRE LIKE @upper
+            `);
+
+            const proveedores: Cliente[] = result.recordset;
+
+            console.log(result.recordset);
+            console.log(proveedores);
+
+            return {
+                status: 'success',
+                accomplished: true,
+                providers: proveedores
+            };    
+        } catch (error) {
+            console.log(error);
+            
+            throw new TRPCError({
+                code: 'INTERNAL_SERVER_ERROR',
+                message: error + ""
+            });
+        }
+    }
+  )
 };
 
 

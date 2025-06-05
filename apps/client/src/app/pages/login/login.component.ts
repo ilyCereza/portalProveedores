@@ -50,7 +50,21 @@ export class LoginComponent {
 
           this.cookieService.set('sessionToken', request.token, expirationDate);
 
-          this.router.navigate(['/provider']);
+          console.log("a");
+          
+          if(!request.user.roles.rol){
+            console.log("No rol");
+          }else{
+            if(request.user.roles.rol == 'admin'){
+              console.log("admin");
+              this.router.navigate(['/listProvider']);
+            }else{
+              if(request.user.roles.rol == 'provider'){
+                console.log("provider");
+                this.router.navigate(['/formProvider']);
+              }
+            }
+          }
         }
       } catch (error) {
         if (error instanceof TRPCClientError) {
