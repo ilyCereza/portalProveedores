@@ -321,9 +321,12 @@ export const providersProcedures = {
             .query(`
                 SELECT *
                 FROM PROV03
-                WHERE NOMBRE LIKE @name
-                OR NOMBRE LIKE @lower
-                OR NOMBRE LIKE @upper
+                WHERE STATUS = 'A'
+                AND (
+                    NOMBRE LIKE @name
+                    OR NOMBRE LIKE @lower
+                    OR NOMBRE LIKE @upper
+                )
             `);
 
             const proveedores: ProviderSae[] = result.recordset;

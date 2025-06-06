@@ -31,7 +31,7 @@
 
         <div class="w-full flex flex-wrap gap-5 justify-center ">
 
-            <label class="w-sm h-xl join border-1 border-base-content/20 has-checked:border-base-content has-checked:text-base-content rounded-sm bg-base-100" *ngFor="let provider of providers">
+            <label class="w-sm h-xl join border-1 border-base-content/20 has-checked:border-base-content has-checked:text-base-content rounded-sm bg-base-100 pr-1" *ngFor="let provider of providers">
                 <input class="radio radio-xl radio-primary join-item border-none" formControlName="provider" type="radio" name="provider" placeholder="" [value]=provider.CLAVE/>
                 <p class="join-item label break-normal wrap-normal whitespace-normal w-full">{{provider.NOMBRE}}</p>
             </label>
