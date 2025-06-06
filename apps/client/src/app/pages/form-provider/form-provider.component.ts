@@ -7,6 +7,7 @@ import { UserService } from '../../lib/user/user.service';
 import { TrpcService } from '../../trpc.service';
 import Swal from 'sweetalert2';
 import { TRPCClientError } from '@trpc/client';
+import { Provider, ProviderSae, User } from 'shared/src/lib/interfaces/bdProcedures';
 
 @Component({
   selector: 'app-form-provider',
@@ -21,18 +22,19 @@ export class FormProviderComponent implements OnInit{
 
   private trpc = inject(TrpcService);
 
-  search = false;
+  timer: any;
+  waiting = false;
+  search = true;
+  email: string | null= null;
 
   providerForm = new FormGroup({
     provider: new FormControl('' , Validators.required),
-    email: new FormControl('' , Validators.required)
+    email: new FormControl('' , Validators.required),
+    name: new FormControl('')
   });
 
-  searchForm = new FormGroup({
-    name: new FormControl('' , Validators.required),
-  });
 
-  providers: Cliente[] = []; 
+  providers: ProviderSae[] = []; 
 
   constructor(
     private userService: UserService
@@ -40,8 +42,54 @@ export class FormProviderComponent implements OnInit{
 
   ngOnInit(){
     this.getData();
+
+    this.providerForm.get('name')?.valueChanges.subscribe(data => {
+      this.setTimer();
+      this.waiting = true;
+    });
   }
 
+  setTimer() {
+    if (this.timer) {
+      clearTimeout(this.timer);
+    }
+
+    this.timer = setTimeout(async () => {
+      const data = this.providerForm.value;
+
+      if(data.name){
+        try {
+          const request = await this.trpc.client.procedures.getProvidersFromDB.query({
+            name: data.name
+          });
+
+          if(request.accomplished){
+            console.log("Consulta");            
+            this.providers = request.providers;
+            this.search = false;
+            console.log(request.providers);
+          }
+
+          console.log("Listo");
+          console.log(data.name);          
+        } catch (error) {
+          console.log(error);
+        }
+      }else{
+        this.providers = [];
+        this.search = true;
+        this.providerForm.setValue({
+          provider: null,
+          email: this.email,
+          name: ''
+        });
+      }
+
+      this.waiting = false;
+    }, 3000);
+  }
+
+  
   async getData(){
     try {
       await this.userService.requestUserData();
@@ -50,20 +98,23 @@ export class FormProviderComponent implements OnInit{
       if(data.validSession == true){
         this.providerForm.setValue({
           provider: null,
-          email: data.email
+          email: data.email,
+          name: ''
         });
+        this.email = data.email;
       }else{
         this.providerForm.setValue({
           provider: null,
-          email: null
+          email: null,
+          name: ''
         });
       }
 
       console.log(this.providerForm.value);
 
-      const request = await this.trpc.client.procedures.getSaeProviders.query();
-      this.providers = request.providers;
-      console.log(request.providers);
+      // const request = await this.trpc.client.procedures.getSaeProviders.query();
+      // this.providers = request.providers;
+      // console.log(request.providers);
       // this.providers = JSON.parse(request.providers);
 
     } catch (error) {
@@ -72,7 +123,7 @@ export class FormProviderComponent implements OnInit{
   }
 
   async providerSearch(){
-    const formData = this.searchForm.value;
+    const formData = this.providerForm.value;
 
     if(formData.name){
       try {
@@ -183,62 +234,3 @@ export class FormProviderComponent implements OnInit{
 }
 
 
-interface Cliente {
-  CLAVE: string;
-  STATUS: string;
-  NOMBRE: string;
-  RFC: string;
-  CALLE: string;
-  NUMINT: string | null;
-  NUMEXT: string;
-  CRUZAMIENTOS: string | null;
-  CRUZAMIENTOS2: string | null;
-  COLONIA: string;
-  CODIGO: string;
-  LOCALIDAD: string;
-  MUNICIPIO: string;
-  ESTADO: string;
-  CVE_PAIS: string;
-  NACIONALIDAD: string;
-  TELEFONO: string | null;
-  CLASIFIC: string;
-  FAX: string | null;
-  PAG_WEB: string | null;
-  CURP: string | null;
-  CVE_ZONA: string;
-  CON_CREDITO: string;
-  DIASCRED: number;
-  LIMCRED: number;
-  CVE_BITA: string | null;
-  ULT_PAGOD: string;
-  ULT_PAGOM: number;
-  ULT_PAGOF: string;
-  ULT_COMPD: string;
-  ULT_COMPM: number;
-  ULT_COMPF: string;
-  SALDO: number;
-  VENTAS: number;
-  DESCUENTO: string | null;
-  TIP_TERCERO: number;
-  TIP_OPERA: number;
-  CVE_OBS: number;
-  CUENTA_CONTABLE: string;
-  FORMA_PAGO: number;
-  BENEFICIARIO: string;
-  TITULAR_CUENTA: string;
-  BANCO: string;
-  SUCURSAL_BANCO: string;
-  CUENTA_BANCO: string;
-  CLABE: string;
-  DESC_OTROS: string | null;
-  IMPRIR: string;
-  MAIL: string;
-  NIVELSEC: string | null;
-  ENVIOSILEN: string;
-  EMAILPRED: string | null;
-  MODELO: string | null;
-  LAT: number;
-  LON: number;
-  VAL_RFC: number;
-  REG_FISC: string | null;
-}

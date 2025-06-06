@@ -3,62 +3,15 @@ import { publicProcedure } from './../trpc';
 import { prisma } from './../prisma';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { TRPCError } from '@trpc/server';
-import { sendClientCertRequest } from '../api';
+// import { sendClientCertRequest } from '../api';
 import { getConnection } from './../mssql';
 import * as sql from 'mssql';
+import {Provider, ProviderSae, User} from './../interfaces/bdProcedures'
+
 
 const pool = getConnection();
 
 export const providersProcedures = {
-
-  getSaeProviders: publicProcedure
-  .query(
-    async () => {
-
-        try {
-            const data = await sendClientCertRequest('GET', '/api/PROV/1', {});
-
-            if(!data){
-                throw new TRPCError({
-                    code: 'INTERNAL_SERVER_ERROR',
-                    message: 'Proveedores no encontrados.'
-                });
-            }
-
-            
-            const respuesta = data as ApiResponse;
-            const clientes: Cliente[] = respuesta.message;
-
-            return {
-                status: 'success',
-                message: 'Proveedores recuperados correctamente',
-                accomplished: true,
-                providers: clientes
-            }
-        } catch (error) {
-            if (error instanceof PrismaClientKnownRequestError) {
-                console.error("Error conocido de Prisma:", error.message);
-                console.error("Código de error:", error.code);
-            }else{
-                console.error(error);
-            }          
-            
-            if (error instanceof Error){
-                throw new TRPCError({
-                    code: 'BAD_REQUEST',
-                    message: error.message
-                });                
-            }else{
-                throw new TRPCError({
-                code: 'BAD_REQUEST',
-                message: 'Algo ha salido mal.'
-                });
-            }   
-        }
-
-        console.log();
-    }
-  ), 
 
   providerVerifyRequest: publicProcedure
   .input(
@@ -170,8 +123,8 @@ export const providersProcedures = {
                 }
             });
 
-            const users = (providers as user[])
-            .filter((u): u is user & { providers: provider } => u.providers !== null)
+            const users = (providers as User[])
+            .filter((u): u is User & { providers: Provider } => u.providers !== null)
             .map((u) => ({
                 ...u,
                 providers: u.providers
@@ -367,13 +320,13 @@ export const providersProcedures = {
             .input('upper', sql.VarChar, `%${input.input.name.toUpperCase()}%`)
             .query(`
                 SELECT *
-                FROM PROV01
+                FROM PROV03
                 WHERE NOMBRE LIKE @name
                 OR NOMBRE LIKE @lower
                 OR NOMBRE LIKE @upper
             `);
 
-            const proveedores: Cliente[] = result.recordset;
+            const proveedores: ProviderSae[] = result.recordset;
 
             console.log(result.recordset);
             console.log(proveedores);
@@ -394,85 +347,4 @@ export const providersProcedures = {
     }
   )
 };
-
-
-interface provider{
-  id: number,
-  id_sae: string | null,
-  company: string | null,
-  verified: boolean
-}
-
-interface user{
-  id: number,
-  email: string,
-  providers: provider | null
-}
-
-interface Cliente {
-  CLAVE: string;
-  STATUS: string;
-  NOMBRE: string;
-  RFC: string;
-  CALLE: string;
-  NUMINT: string | null;
-  NUMEXT: string;
-  CRUZAMIENTOS: string | null;
-  CRUZAMIENTOS2: string | null;
-  COLONIA: string;
-  CODIGO: string;
-  LOCALIDAD: string;
-  MUNICIPIO: string;
-  ESTADO: string;
-  CVE_PAIS: string;
-  NACIONALIDAD: string;
-  TELEFONO: string | null;
-  CLASIFIC: string;
-  FAX: string | null;
-  PAG_WEB: string | null;
-  CURP: string | null;
-  CVE_ZONA: string;
-  CON_CREDITO: string;
-  DIASCRED: number;
-  LIMCRED: number;
-  CVE_BITA: string | null;
-  ULT_PAGOD: string;
-  ULT_PAGOM: number;
-  ULT_PAGOF: string;
-  ULT_COMPD: string;
-  ULT_COMPM: number;
-  ULT_COMPF: string;
-  SALDO: number;
-  VENTAS: number;
-  DESCUENTO: string | null;
-  TIP_TERCERO: number;
-  TIP_OPERA: number;
-  CVE_OBS: number;
-  CUENTA_CONTABLE: string;
-  FORMA_PAGO: number;
-  BENEFICIARIO: string;
-  TITULAR_CUENTA: string;
-  BANCO: string;
-  SUCURSAL_BANCO: string;
-  CUENTA_BANCO: string;
-  CLABE: string;
-  DESC_OTROS: string | null;
-  IMPRIR: string;
-  MAIL: string;
-  NIVELSEC: string | null;
-  ENVIOSILEN: string;
-  EMAILPRED: string | null;
-  MODELO: string | null;
-  LAT: number;
-  LON: number;
-  VAL_RFC: number;
-  REG_FISC: string | null;
-}
-
-interface ApiResponse {
-  type: string;
-  status: number;
-  traceId: string;
-  message: Cliente[];
-}
 
