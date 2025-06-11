@@ -1,6 +1,6 @@
-<div class="w-full">
+<!-- <div class="w-full">
     <app-menu [role]="'provider'"></app-menu>
-</div>
+</div> -->
 
 <form [formGroup]="providerForm" (ngSubmit)="providerRequest()" class="flex justify-center flex-wrap w-full p-5 gap-5 m-0">
 
@@ -20,6 +20,7 @@
             <span class="loading loading-bars loading-xl" *ngIf="this.waiting"></span>            
         </div>
 
+        <app-link class="text-primary" routerLink="/">Volver al inicio</app-link>        
         <!-- <app-button [type]="'submit'" [disabled]="searchForm.invalid" class="">Buscar</app-button> -->
     </div>
 

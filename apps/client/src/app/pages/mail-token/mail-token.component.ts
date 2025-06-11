@@ -3,14 +3,15 @@ import { ComponentsModule } from '../../components/components.module';
 import { TrpcService } from '../../trpc.service';
 import { CommonModule, Location } from '@angular/common';
 import Swal from 'sweetalert2';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TRPCClientError } from '@trpc/client';
 
 @Component({
   selector: 'app-mail-token',
   imports: [
     ComponentsModule,
-    CommonModule
+    CommonModule,
+    RouterLink
   ],
   templateUrl: './mail-token.component.html'
 })

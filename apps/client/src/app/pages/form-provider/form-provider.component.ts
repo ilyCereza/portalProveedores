@@ -8,13 +8,15 @@ import { TrpcService } from '../../trpc.service';
 import Swal from 'sweetalert2';
 import { TRPCClientError } from '@trpc/client';
 import { Provider, ProviderSae, User } from 'shared/src/lib/interfaces/bdProcedures';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-form-provider',
   imports: [
     TitleComponent,
     ComponentsModule,
-    CommonModule
+    CommonModule,
+    RouterLink
   ],
   templateUrl: './form-provider.component.html'
 })
@@ -37,7 +39,8 @@ export class FormProviderComponent implements OnInit{
   providers: ProviderSae[] = []; 
 
   constructor(
-    private userService: UserService
+    private userService: UserService,
+    private router: Router
   ){}
 
   ngOnInit(){
@@ -45,7 +48,6 @@ export class FormProviderComponent implements OnInit{
 
     this.providerForm.get('name')?.valueChanges.subscribe(data => {
       this.setTimer();
-      this.waiting = true;
     });
   }
 
@@ -55,6 +57,7 @@ export class FormProviderComponent implements OnInit{
     }
 
     this.timer = setTimeout(async () => {
+      this.waiting = true;      
       const data = this.providerForm.value;
 
       if(data.name){
@@ -86,7 +89,7 @@ export class FormProviderComponent implements OnInit{
       }
 
       this.waiting = false;
-    }, 3000);
+    }, 500);
   }
 
   
@@ -172,19 +175,19 @@ export class FormProviderComponent implements OnInit{
 
     let name = null;
 
-    let data;
+    
 
-    if(formData.provider){
-      data = 
-        {
-          provider: formData.provider,
-          email: formData.email
-        };
-
-      name = this.providers[+data.provider-1].NOMBRE;
-    }else{
-      alert("xd");
+    if(!formData.provider){
+      throw Error;
     }
+
+    const data = 
+      {
+        provider: formData.provider,
+        email: formData.email
+      };
+
+    name = this.providers.find(provider => provider.CLAVE === data.provider)?.NOMBRE;
 
     console.log("data:");
     console.log(data);    
@@ -208,7 +211,12 @@ export class FormProviderComponent implements OnInit{
             timer: 10000,
             timerProgressBar: true,
             confirmButtonText: 'Entendido',
-          });          
+          })
+          .then(
+            () => {
+              this.router.navigate(['/waitingVerification']);
+            }
+          );          
         }
       } catch (error) {
         if (error instanceof TRPCClientError) {

@@ -5,6 +5,7 @@ import { TRPCClientError } from '@trpc/client';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ComponentsModule } from "../../components/components.module";
+import { User } from 'shared/src/lib/interfaces/bdProcedures';
 
 @Component({
   imports: [
@@ -17,7 +18,35 @@ export class ListProviderComponent implements OnInit {
 
   private trpc = inject(TrpcService);
 
+  pageProviders = 1;
+  pageRequests = 1;
+  pageSize = 4;
+
+  get paginatedProviders() {
+    const start = (this.pageProviders - 1) * this.pageSize;
+    const end = start + this.pageSize;
+    return this.approvedProviders.slice(start, end);
+  }
+
+  get paginatedRequests() {
+    const start = (this.pageRequests - 1) * this.pageSize;
+    const end = start + this.pageSize;
+    return this.providersRequests.slice(start, end);
+  }
+
+  get totalPagesProviders() {
+    return Math.ceil(this.approvedProviders.length / this.pageSize);
+  }
+
+  get totalPagesRequests() {
+    return Math.ceil(this.providersRequests.length / this.pageSize);
+  }
+
+
   providers: user[] = [];
+
+  providersRequests: User[] = []; 
+  approvedProviders: User[] = [];
 
   constructor(
     private router: Router,
@@ -33,6 +62,12 @@ export class ListProviderComponent implements OnInit {
 
       if(request.accomplished){
         this.providers = request.providers;
+
+        this.approvedProviders = this.providers.filter(provider => provider.providers.verified === true);
+        this.providersRequests = request.providers.filter(provider => provider.providers.verified === false && provider.providers.id_sae !== null);
+      
+        console.log(this.approvedProviders);
+        console.log(this.providersRequests);        
       }
 
     } catch (error) {
@@ -54,9 +89,12 @@ export class ListProviderComponent implements OnInit {
           timer: 10000,
           timerProgressBar: true,
           confirmButtonText: 'Entendido',
-        }).then(
-          () => {
-            this.router.navigate(['/listProvider']);
+          }).then(
+            () => {
+            const url = this.router.url;
+            this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+              this.router.navigate([url]);
+            });
           }
         );
       }

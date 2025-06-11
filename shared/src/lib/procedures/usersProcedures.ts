@@ -472,6 +472,13 @@ export const userProcedures = {
                         select:{
                             rol: true
                         }
+                    },
+                    providers: {
+                        select: {
+                            id_sae: true,
+                            company: true,
+                            verified: true
+                        }
                     }
                 }
             });
@@ -489,7 +496,7 @@ export const userProcedures = {
                 }
             });
 
-            if(checkOldSession && !user.id){
+            if(checkOldSession || checkOldSession && !user.id){
                 const deleteSession = await prisma.sessionLog.delete({
                     where: {
                         id: checkOldSession.id
@@ -703,6 +710,7 @@ export const userProcedures = {
                     },
                     providers: {
                         select:{
+                            id: true,
                             company: true,
                             id_sae: true,
                             verified: true

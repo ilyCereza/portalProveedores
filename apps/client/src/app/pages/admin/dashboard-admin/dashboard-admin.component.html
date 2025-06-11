@@ -1,0 +1,27 @@
+<app-menu [role]="'admin'"></app-menu>
+
+<main class="w-full h-screen flex justify-center flex-wrap gap-5">
+
+    <section class="w-full list gap-2 p-2 bg-base-200 rounded-2xl shadow-2xl m-5">
+
+        <app-title class="text-center">Bienvenido</app-title>
+
+        <div class="stats shadow w-fit">
+            <div class="stat w-fit">
+                <div class="stat-title">Solicitudes de proveedor</div>
+                <div class="stat-value">{{this.requests}}</div>
+                <!-- <div class="stat-desc">21% more than last month</div> -->
+            </div>
+        </div>
+    </section>
+
+
+    <!-- <section class="w-full p-2 bg-base-200 rounded-2xl shadow-2xl m-5">
+
+        <app-title class="w-full text-center border-b-2">Proveedores aprovados</app-title>
+
+    </section> -->
+
+        
+
+</main>

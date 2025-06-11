@@ -348,6 +348,57 @@ export const providersProcedures = {
             });
         }
     }
+  ),
+
+  countProvidersRequest: publicProcedure
+  .query(
+    async () => {
+        try {
+            const count = await prisma.providers.count(
+                {
+                    where: {
+                        id_sae: {
+                            not: null
+                        },
+
+                        company: {
+                            not: null
+                        },
+
+                        verified: {
+                            equals: false
+                        },
+                    }
+                }
+            );
+            
+            return {
+                status: 'success',
+                accomplished: true,
+                num: count
+            };
+
+        } catch (error) {
+            if (error instanceof PrismaClientKnownRequestError) {
+                console.error("Error conocido de Prisma:", error.message);
+                console.error("Código de error:", error.code);
+            }else{
+                console.error(error);
+            }          
+            
+            if (error instanceof Error){
+                throw new TRPCError({
+                    code: 'BAD_REQUEST',
+                    message: error.message
+                });                
+            }else{
+                throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: 'Algo ha salido mal.'
+                });
+            }      
+        }
+    }
   )
 };
 

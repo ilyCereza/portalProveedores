@@ -3,6 +3,8 @@ import { BehaviorSubject } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import Swal from 'sweetalert2';
 import { TrpcService } from '../../trpc.service';
+import { Provider } from 'shared/src/lib/interfaces/bdProcedures';
+import { AnyTRPCRouter } from '@trpc/server';
 
 @Injectable({
   providedIn: 'root'
@@ -17,6 +19,9 @@ export class UserService {
 
   private roleDataSubject = new BehaviorSubject<string | null>(null);
   roleDataSubject$ = this.userDataSubject.asObservable();
+
+  private providerDataSubject = new BehaviorSubject<Provider | null>(null);
+  providerDataSubject$ = this.userDataSubject.asObservable();
 
   private trpc = inject(TrpcService);
 
@@ -34,6 +39,11 @@ export class UserService {
       this.userDataSubject.next(user.user.email);
       this.sessionDataSubject.next(true);
       this.roleDataSubject.next(user.user.roles.rol);
+
+
+      if(user.user.providers?.verified !== null){
+        this.providerDataSubject.next(user.user.providers);        
+      }
 
     } catch (error) {
       // Swal.fire({
@@ -57,7 +67,8 @@ export class UserService {
     return {
       validSession: this.sessionDataSubject.getValue(),
       email: this.userDataSubject.getValue(),
-      role: this.roleDataSubject.getValue()
+      role: this.roleDataSubject.getValue(),
+      provider: this.providerDataSubject.getValue()
     };
   }
 
@@ -65,6 +76,7 @@ export class UserService {
       this.userDataSubject.next('');
       this.sessionDataSubject.next(false);
       this.roleDataSubject.next('');
+      this.providerDataSubject.next(null);
   }
 
 }

@@ -19,10 +19,14 @@
                     Hemos enviado un correo con un enlace para verificar tu cuenta
                 </app-text>
 
-                <app-link (click)="sendEmail()">
-                    Reenviar correo
+
+                <app-link routerLink="/login" class="w-full text-center">
+                    Iniciar sesion
                 </app-link>
 
+                <app-link (click)="sendEmail()" class="mt-5">
+                    Reenviar correo
+                </app-link>                
             </div>    
 
         </article>

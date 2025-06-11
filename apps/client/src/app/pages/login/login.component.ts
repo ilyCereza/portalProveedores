@@ -57,11 +57,21 @@ export class LoginComponent {
           }else{
             if(request.user.roles.rol == 'admin'){
               console.log("admin");
-              this.router.navigate(['/listProvider']);
+              this.router.navigate(['/dashboardAdmin']);
             }else{
               if(request.user.roles.rol == 'provider'){
-                console.log("provider");
-                this.router.navigate(['/formProvider']);
+                if(request.user.providers?.verified){
+                  console.log("verified provider");
+                  this.router.navigate(['/dashboardProvider']);
+                }else{
+                  if(request.user.providers?.company === null && request.user.providers.id_sae === null && request.user.providers.verified === false){
+                    console.log("invalid provider");
+                    this.router.navigate(['/formProvider']);
+                  }else{
+                    console.log("waiting verification provider");
+                    this.router.navigate(['/waitingVerification']);
+                  }
+                }
               }
             }
           }

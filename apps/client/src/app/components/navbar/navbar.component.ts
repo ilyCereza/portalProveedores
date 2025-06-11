@@ -7,6 +7,7 @@ import { UserService } from '../../lib/user/user.service';
 import { TrpcService } from '../../trpc.service';
 import Swal from 'sweetalert2';
 import { TRPCClientError } from '@trpc/client';
+import { Provider } from 'shared/src/lib/interfaces/bdProcedures';
 
 @Component({
   selector: 'app-navbar',
@@ -26,6 +27,12 @@ export class NavbarComponent implements OnInit {
   session = false;
   email = ''; 
   role = '';
+  provider: Provider = {
+    id: 0,
+    id_sae: null,
+    company: null,
+    verified: false
+  };
 
   constructor(
     private cookieService: CookieService,
@@ -34,7 +41,6 @@ export class NavbarComponent implements OnInit {
   ) { }
 
   ngOnInit(){
-    console.log("a");
     this.checkLoginSession();
   }
 
@@ -48,9 +54,14 @@ export class NavbarComponent implements OnInit {
         this.session = true;
         this.email = data.email;
         this.role = data.role;
+
+        if(data.provider){
+          this.provider = data.provider;
+        }
       }else{
         this.session = false;
         this.email = '';
+
       }
     } catch (error) {
       console.log("No hay usuario");
@@ -96,12 +107,24 @@ export class NavbarComponent implements OnInit {
 
   goToDashboard(){
     console.log('role:' + this.role);
-    if(this.role == 'admin'){
-      this.router.navigate(['/listProvider']);
-    }else{
-      if(this.role == 'provider'){
-        this.router.navigate(['/formProvider']);
-      }      
-    }
+            if(this.role == 'admin'){
+              console.log("admin");
+              this.router.navigate(['/dashboardAdmin']);
+            }else{
+              if(this.role == 'provider'){
+                if(this.provider.verified){
+                  console.log("verified provider");
+                  this.router.navigate(['/dashboardProvider']);
+                }else{
+                  if(this.provider.company === null && this.provider.id_sae === null && this.provider.verified === false){
+                    console.log("invalid provider");
+                    this.router.navigate(['/formProvider']);
+                  }else{
+                    console.log("waiting verification provider");
+                    this.router.navigate(['/waitingVerification']);
+                  }
+                }
+              }
+            }    
   }
 }

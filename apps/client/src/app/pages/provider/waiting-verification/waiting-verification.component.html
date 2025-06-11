@@ -1,0 +1,29 @@
+<main class="w-screen h-screen flex justify-center items-center flex-wrap gap-5">
+
+    <section class="p-10 h-fit list items-center bg-base-200 rounded-2xl shadow-2xl m-5">
+
+        <app-title class="w-full text-center tracking-wide">En proceso de verificacion</app-title>
+
+        <br>
+
+        <app-text class="">Nos encontramos revisando su solicitud, por favor espere.</app-text>
+
+        <br>
+
+        <app-subtitle class="font-bold text-center">Informacion sobre la verificacion</app-subtitle>
+
+        <app-text>Correo: {{this.email}}</app-text>
+
+        <app-text>Empresa: {{this.provider.company}}</app-text>
+
+        <app-link class="text-primary" (click)="deleteProvider()">Modificar solicitud</app-link>
+
+        <br>
+
+        <app-link class="text-primary" routerLink="/">Volver al inicio</app-link>
+
+        
+
+    </section>
+
+</main>

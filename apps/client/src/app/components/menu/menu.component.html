@@ -1,28 +1,41 @@
-<div class="w-full m-0 bg-primary shadow-xl">
+<div class="w-full m-0 bg-primary shadow-xl flex justify-around ">
 
     <!-- <app-title>Menu</app-title> -->
 
 
-    <div class="drawer">
-        <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+    <div class="drawer m-0 p-0">
+        <input id="my-drawer" type="checkbox" class="drawer-toggle m-0 p-0" />
 
-        <div class="drawer-content">
+        <div class="drawer-content h-full">
             <!-- Page content here -->
-            <label for="my-drawer" class="btn btn-primary drawer-button">
-                <img src="menu.svg" alt="" class="">                
+            <label for="my-drawer" class="btn btn-primary drawer-button h-full">
+                <img src="menu.svg" alt="" class="h-10/12 w-10/12">                
             </label>
         </div>
         <div class="drawer-side">
             <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
-            <ul class="menu bg-base-200 text-base-content min-h-full w-80 p-4">
-            <!-- Sidebar content here -->
-                <li *ngFor="let route of routes"><app-link [routerLink]="route.route">{{route.name}}</app-link></li>
 
-                <!-- <li><app-link routerLink="/listProvider">Lista de proveedores</app-link></li>
-                <li><app-link routerLink="/formProvider">Formulario de proveedor</app-link></li> -->
-            </ul>
+            <div class="menu min-h-full bg-base-200 flex flex-wrap justify-between">
+
+                <ul class="text-base-content w-80 p-4">
+                    <!-- Sidebar content here -->
+                    <li *ngFor="let route of routes"><app-link [routerLink]="route.route">{{route.name}}</app-link></li>
+
+            
+                    <!-- <li><app-link routerLink="/listProvider">Lista de proveedores</app-link></li>
+                    <li><app-link routerLink="/formProvider">Formulario de proveedor</app-link></li> -->
+                </ul>
+
+                <div class="w-full flex flex-wrap justify-center">
+                    <button class="btn bg-primary text-primary-content w-3/4" (click)="logout()">Cerrar sesion</button>                    
+                </div>
+
+            </div>
+
+             
         </div>
     </div>
 
+    <img src="favicon.ico" alt="" routerLink="" class="mr-5">
 
 </div>

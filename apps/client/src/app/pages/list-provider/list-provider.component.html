@@ -1,69 +1,201 @@
 <app-menu [role]="'admin'"></app-menu>
 
-<main class="w-screen h-screen flex justify-center flex-wrap gap-5">
+<main class="w-full min-h-screen flex justify-center flex-wrap gap-5 pb-5">
 
-    <section class="w-full list p-2 bg-base-200 rounded-2xl shadow-2xl m-5">
+    <section class="w-full list p-2 gap-5 bg-base-200 rounded-2xl shadow-2xl m-5 overflow-hidden">
 
-        <app-title class="w-full text-center tracking-wide">Solicitudes</app-title>
+        <app-title class="w-full text-center tracking-wide">Solicitudes</app-title>        
 
-        <table class="table">
+        <div class="w-full flex flex-wrap justify-center">
 
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>Empresa</th>
-                    <th>Correo</th>
-                    <th></th>
-                    <th></th>
-                </tr>
-            </thead>
+            <div class="lg:w-7/12">
+                <app-subtitle class="text-center">Haga click en la solicitud para visualizar y realizar acciones</app-subtitle>                
+            </div>
+            
 
-            <tbody>
-                <tr *ngFor="let provider of providers">
-                    <th *ngIf="provider.providers.verified === false && provider.providers.company !== null">{{provider.id}}</th>
-                    <td *ngIf="provider.providers.verified === false && provider.providers.company !== null">{{provider.providers.company}}</td>
-                    <td *ngIf="provider.providers.verified === false && provider.providers.company !== null">{{provider.email}}</td>
-                    
-                    <td *ngIf="provider.providers.verified=== false && provider.providers.company !== null">
-                        <app-button (click)="approveProvider(provider.email)">Verificar</app-button>
-                    </td>
+            <div class="flex flex-wrap w-full md:w-5/12 gap-5 justify-center">
+                <button (click)="pageRequests = pageRequests - 1" [disabled]="pageRequests === 1" class="btn bg-primary p-3">Anterior</button>
+                <span class="translate-y-2.5">Página {{ pageRequests }} de {{ totalPagesRequests }}</span>
+                <button (click)="pageRequests = pageRequests + 1" [disabled]="pageRequests >= totalPagesRequests" class="btn bg-primary p-3">Siguiente</button>
+            </div>
+        </div>
 
-                    <td *ngIf="provider.providers.verified=== false && provider.providers.company !== null">
-                        <button class="btn btn-active btn-secondary w-full" (click)="deleteProvider(provider.email)">Eliminar</button>
-                    </td>                
-                </tr>
-            </tbody>
+        <div class="w-full h-fit ">
 
-        </table>
+            <table class="table-fixed w-full h-full">
+
+                <thead class="w-full">
+                    <tr class="bg-secondary text-secondary-content w-full">
+                        <!-- <th class="m-0 p-0 px-2 ">
+                            <p class="w-full text-center">Menu</p>
+                        </th> -->
+                        <th class="w-1/12"></th>
+                        <th class="w-5/12 p-2">Correo</th>
+                        <th class="w-6/12">Empresa</th>
+                    </tr>
+                </thead>
+
+                <tbody class="w-full">
+                    <tr *ngFor="let provider of paginatedRequests; let i = index" class="w-full">
+                        <!-- <td class="p-0 m-0">
+                            <label [for]="'request' + i" class="block w-full h-10 bg-red-500">
+                                <button class="btn bg-primary text-primary-content w-3/4">
+                                    {{i + 1}}
+                                </button>
+                            </label>                        
+                        </td> -->
+
+                        <td>
+                            <label [for]="'request' + i" class="">
+                                <p class="font-bold w-full p-3">
+                                    {{(i + 1) + ((pageRequests - 1) * pageSize)}}
+                                </p>
+                            </label>
+                        </td>
+
+                        <td class="p-0 m-0 w-fit">
+                            <label [for]="'request' + i" class="">
+                                <p class="truncate w-full p-3">
+                                    {{provider.email}}
+                                </p>
+                            </label>
+                        </td>
+
+                        <td class="p-0 m-0 overflow-hidden">
+                            <label [for]="'request' + i" class="">                            
+                                <p class="truncate w-full p-3">
+                                    {{provider.providers?.company}}    
+                                </p>
+                            </label>
+                        </td>                    
+
+            
+                        
+                        <!-- <td>
+
+                        </td>
+
+                        <td>
+                            
+                        </td>       -->
+                        
+                        <input type="checkbox" [id]="'request' + i" class="modal-toggle" />
+                        <div class="modal" role="dialog">
+                            <div class="modal-box  flex flex-wrap gap-5">
+                                <app-title class="w-full text-center">Solicitud {{i + 1}}</app-title>
+
+                                <div class="list w-full lg:w-fit">
+                                    <app-subtitle class="font-bold">Datos</app-subtitle>
+
+                                    <app-text>
+                                        Empresa: {{provider.providers?.company}}
+                                        <br>
+                                        Correo de la solicitud: {{provider.email}} 
+                                    </app-text>
+                                </div>
+                                
+                                <div class="flex flex-wrap justify-center gap-5 w-full">
+                                    <!-- <app-button (click)="approveProvider(provider.email)">Aprobar verificacion</app-button> -->
+                                    <button class="btn btn-active btn-primary text-primary-content w-full lg:w-fit" (click)="approveProvider(provider.email)">Aprobar verificacion</button>
+                                    <button class="btn btn-active btn-secondary text-secondary-content w-full lg:w-fit" (click)="deleteProvider(provider.email)">Eliminar solicitud</button>
+                                </div>
+                                
+                                <div class="modal-action">
+                                <label [for]="'request' + i" class="btn">Cerrar</label>
+                                </div>
+                            </div>
+                        </div>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
 
     </section>
 
+    <section class="w-full list p-2 gap-5 bg-base-200 rounded-2xl shadow-2xl m-5">
+
+        <app-title class="w-full text-center">Proveedores aprovados</app-title>
+
+        <div class="w-full flex flex-wrap justify-center">
+
+            <div class="lg:w-7/12">
+                <app-subtitle class="text-center">Haga click en la solicitud para visualizar y realizar acciones</app-subtitle>                
+            </div>
+
+            <div class="flex flex-wrap w-full lg:w-5/12 gap-5 justify-center">
+                <button (click)="pageProviders = pageProviders - 1" [disabled]="pageProviders === 1" class="btn bg-primary p-3">Anterior</button>
+                <span class="translate-y-2.5">Página {{ pageProviders }} de {{ totalPagesProviders }}</span>
+                <button (click)="pageProviders = pageProviders + 1" [disabled]="pageProviders >= totalPagesProviders" class="btn bg-primary p-3">Siguiente</button>
+            </div>
+            
+        </div>
 
 
 
-    <section class="w-full p-2 bg-base-200 rounded-2xl shadow-2xl m-5">
-
-        <app-title class="w-full text-center border-b-2">Proveedores aprovados</app-title>
-
-        <table class="table">
+        <table class="table-fixed w-full h-full">
 
             <thead>
-                <tr>
-                    <th></th>
-                    <th>Empresa</th>
-                    <th>Correo</th>
-                    <th></th>
+                <tr class="bg-secondary text-secondary-content w-full">
+                    <th class="w-1/12 p-2"></th>
+                    <th class="w-5/12 p-2">Correo</th>
+                    <th class="w-6/12">Empresa</th>
+                    <!-- <th></th> -->
                 </tr>
             </thead>
 
             <tbody>
-                <tr *ngFor="let provider of providers">
-                    <th *ngIf="provider.providers.verified">{{provider.id}}</th>
-                    <td *ngIf="provider.providers.verified">{{provider.providers.company}}</td>
-                    <td *ngIf="provider.providers.verified">{{provider.email}}</td>                
-                    <td *ngIf="provider.providers.verified">
-                        <button class="btn btn-active btn-secondary w-full" (click)="deleteProvider(provider.email)">Eliminar</button>                        
-                    </td>                                    
+                <tr *ngFor="let provider of paginatedProviders; let i = index">
+                    <td class="p-0 m-0 w-fit">
+                        <label [for]="'approved' + i" class="">
+                            <p class="font-bold w-full p-3">
+                                {{(i + 1) + ((pageProviders - 1) * pageSize)}}
+                            </p>
+                        </label>
+                    </td>
+                    
+                    <td class="p-0 m-0 w-fit">
+                        <label [for]="'approved' + i" class="">
+                            <p class="truncate w-full p-3">
+                                {{provider.email}}
+                            </p>
+                        </label>
+                    </td>
+
+                    <td class="p-0 m-0 overflow-hidden">
+                        <label [for]="'approved' + i" class="">                            
+                            <p class="truncate w-full p-3">
+                                {{provider.providers?.company}}    
+                            </p>
+                        </label>
+                    </td>                                                     
+                    
+                    <input type="checkbox" [id]="'approved' + i" class="modal-toggle" />
+
+                    <div class="modal" role="dialog">
+                        <div class="modal-box  flex flex-wrap gap-5">
+                            <app-title class="w-full text-center">Proveedor {{i + 1}}</app-title>
+
+                            <div class="list w-full lg:w-fit">
+                                <app-subtitle class="font-bold">Datos</app-subtitle>
+
+                                <app-text>
+                                    Empresa: {{provider.providers?.company}}
+                                    <br>
+                                    Correo del proveedor: {{provider.email}} 
+                                </app-text>
+                            </div>
+                                
+                            <div class="flex flex-wrap justify-center gap-5 w-full">
+                                <button class="btn btn-active btn-secondary w-full" (click)="deleteProvider(provider.email)">Eliminar</button>
+                            </div>
+                                
+                            <div class="modal-action">
+                                <label [for]="'approved' + i" class="btn">Cerrar</label>
+                            </div>
+                        </div>
+                    </div>                    
                 </tr>
             </tbody>
 
