@@ -3,13 +3,12 @@ import { publicProcedure } from './../trpc';
 import { prisma } from './../prisma';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { TRPCError } from '@trpc/server';
-// import { sendClientCertRequest } from '../api';
-import { getConnection } from './../mssql';
+import DBClient from './../mssql';
 import * as sql from 'mssql';
 import {Provider, ProviderSae, User} from './../interfaces/bdProcedures'
 
 
-const pool = getConnection();
+const pool = DBClient.getPool();
 
 export const providersProcedures = {
 
@@ -396,7 +395,7 @@ export const providersProcedures = {
                 code: 'BAD_REQUEST',
                 message: 'Algo ha salido mal.'
                 });
-            }      
+            }
         }
     }
   )

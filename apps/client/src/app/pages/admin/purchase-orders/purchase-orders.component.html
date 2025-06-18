@@ -1,0 +1,129 @@
+<app-menu [role]="'admin'"></app-menu>
+
+<main class="w-full min-h-screen flex justify-center flex-wrap gap-5 pb-5">
+
+    <section class="w-full list p-2 gap-5 bg-base-200 rounded-2xl shadow-2xl m-5 overflow-hidden">
+
+        <app-title class="w-full text-center tracking-wide">Ordenes de compra</app-title>
+
+        <div class="w-full flex flex-wrap justify-center">
+
+            <div class="lg:w-7/12">
+                <app-subtitle class="text-center">Haga click en una orden para visualizar y realizar acciones</app-subtitle>                
+            </div>
+
+            <form [formGroup]="searchOrder" class="flex justify-center flex-wrap w-full p-5 gap-5 m-0">
+                <input type="text" placeholder="Buscar" class="input m-5 mt-0" formControlName="name" />
+            </form>
+
+            <div class="flex flex-wrap w-full md:w-5/12 gap-5 justify-center">
+                <button (click)="page = page - 1; this.requestOrders()" [disabled]="page === 1" class="btn bg-primary p-3">Anterior</button>
+                <span class="translate-y-2.5">Página {{ page }} de {{ totalPages }}</span>
+                <button (click)="page = page + 1; this.requestOrders()" [disabled]="page >= totalPages" class="btn bg-primary p-3">Siguiente</button>
+            </div>
+        
+        </div>
+
+        <div class="w-full h-fit">
+
+            <span class="loading loading-bars loading-xl absolute left-1/2 bottom-1/2 -translate-x-1/2 -translate-y-1/2" *ngIf="this.searching"></span>
+
+            <table class="table-fixed w-full h-full" [ngClass]="{' opacity-50 ' : this.searching}">
+
+                <thead class="w-full">
+                    <tr class="bg-secondary text-secondary-content w-full">
+                        <!-- <th class="m-0 p-0 px-2 ">
+                            <p class="w-full text-center">Menu</p>
+                        </th> -->
+                        <th class="w-1/12"></th>
+                        <th class="w-5/12 p-2">CVE_DOC</th>
+                        <th class="w-6/12">Referencia</th>
+                    </tr>
+                </thead>
+
+                <tbody class="w-full">
+                    <tr *ngFor="let order of purchaseOrders; let i = index" class="w-full">
+                        <!-- <td class="p-0 m-0">
+                            <label [for]="'request' + i" class="block w-full h-10 bg-red-500">
+                                <button class="btn bg-primary text-primary-content w-3/4">
+                                    {{i + 1}}
+                                </button>
+                            </label>                        
+                        </td> -->
+
+                        <td [ngClass]="{' opacity-0 ' : this.searching}">
+                            <label [for]="'request' + i" class="">
+                                <p class="font-bold w-full p-3">
+                                    {{(i + 1) + ((page - 1) * pageSize)}}
+                                </p>
+                            </label>
+                        </td>
+
+                        <td class="p-0 m-0 w-fit">
+                            <label [for]="'request' + i" class="">
+                                <p class="truncate w-full p-3">
+                                    {{order.CVE_DOC}}
+                                </p>
+                            </label>
+                        </td>
+
+                        <td class="p-0 m-0 overflow-hidden">
+                            <label [for]="'request' + i" class="">                            
+                                <p class="truncate w-full p-3">
+                                    {{order.SU_REFER}}    
+                                </p>
+                            </label>
+                        </td>                    
+
+            
+                        
+                        <!-- <td>
+
+                        </td>
+
+                        <td>
+                            
+                        </td>       -->
+                        
+                        <input type="checkbox" [id]="'request' + i" class="modal-toggle" />
+                        <div class="modal" role="dialog">
+                            <div class="modal-box  flex flex-wrap gap-5">
+                                <app-title class="w-full text-center">Solicitud {{i + 1}}</app-title>
+
+                                <div class="list w-full lg:w-fit">
+                                    <app-subtitle class="font-bold">Datos</app-subtitle>
+
+                                    <app-text>
+                                        CVE_DOC: {{order.CVE_DOC}}
+                                        <br>
+                                        Estatus: {{order.STATUS}}
+                                        <br>
+                                        Referencia: {{order.SU_REFER}}
+                                        <br>
+                                        Cantidad total: {{order.CAN_TOT}}
+                                        <br>
+                                        Fecha: {{order.FECHA_DOC}}
+                                    </app-text>
+                                </div>
+                                
+                                <div class="flex flex-wrap justify-center gap-5 w-full">
+                                    <!-- <app-button (click)="approveProvider(provider.email)">Aprobar verificacion</app-button> -->
+                                    <!-- <button class="btn btn-active btn-primary text-primary-content w-full lg:w-fit" (click)="approveProvider(provider.email)">Aprobar verificacion</button> -->
+                                    <!-- <button class="btn btn-active btn-secondary text-secondary-content w-full lg:w-fit" (click)="deleteProvider(provider.email)">Eliminar solicitud</button> -->
+                                </div>
+                                
+                                <div class="modal-action">
+                                <label [for]="'request' + i" class="btn">Cerrar</label>
+                                </div>
+                            </div>
+                        </div>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>

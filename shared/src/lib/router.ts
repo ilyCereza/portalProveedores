@@ -3,6 +3,7 @@ import { publicProcedure, router } from './trpc'; // Import helpers
 import { userProcedures } from './procedures/usersProcedures';
 import { rolesProcedures } from './procedures/rolesProcedures';
 import { providersProcedures } from './procedures/providersProcedures';
+import { purchaseOrdersProcedures } from './procedures/purchaseOrdersProcedures';
 
 const general = {
   getGreeting: publicProcedure
@@ -25,7 +26,8 @@ export const appRouter = router({
     ...general,
     ...userProcedures,
     ...rolesProcedures,
-    ...providersProcedures
+    ...providersProcedures,
+    ...purchaseOrdersProcedures
   }  
 });
 

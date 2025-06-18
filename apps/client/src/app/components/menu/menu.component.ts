@@ -52,6 +52,10 @@ export class MenuComponent implements OnInit {
           name: 'Lista de proveedores',
           route: '/listProvider'
         },
+        {
+          name: 'Ordenes de compra',
+          route: '/purchaseOrders'
+        },        
       ];
     }else{
       if(this.role == 'provider'){
@@ -59,7 +63,11 @@ export class MenuComponent implements OnInit {
           {
             name: 'Inicio',
             route: '/dashboardProvider'
-          }
+          },
+          {
+            name: 'Ordenes de compra',
+            route: '/purchaseOrdersProvider'
+          },
         ];
       }
     }

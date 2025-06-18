@@ -18,7 +18,14 @@ export interface User{
   providers: Provider | null
 }
 
-
+export interface PurchaseOrder{
+  CVE_DOC: string,
+  CVE_CLPV: string,
+  STATUS: string,
+  SU_REFER: string,
+  CAN_TOT: number,
+  FECHA_DOC: string
+}
 
 
 // export interface ProviderSae {

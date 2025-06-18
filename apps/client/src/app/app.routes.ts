@@ -20,6 +20,8 @@ import { DashboardProviderComponent } from './pages/provider/dashboard-provider/
 import { DashboardAdminComponent } from './pages/admin/dashboard-admin/dashboard-admin.component';
 import { WaitingVerificationComponent } from './pages/provider/waiting-verification/waiting-verification.component';
 import { ProviderWaitingGuard } from './guards/provider-guard-waiting/provider-guard-waiting.guard';
+import { PurchaseOrdersComponent } from './pages/admin/purchase-orders/purchase-orders.component';
+import { PurchaseOrdersProvidersComponent } from './pages/provider/purchase-orders-providers/purchase-orders-providers.component';
 
 
 export const appRoutes: Route[] = [
@@ -38,9 +40,11 @@ export const appRoutes: Route[] = [
   { path: 'formProvider', component: FormProviderComponent, canActivate: [ProviderGuard]},
   { path: 'dashboardProvider', component: DashboardProviderComponent, canActivate: [ProviderVerifiedGuard]},
   { path: 'waitingVerification', component: WaitingVerificationComponent, canActivate: [ProviderWaitingGuard]},
+  { path: 'purchaseOrdersProvider', component: PurchaseOrdersProvidersComponent, canActivate: [ProviderVerifiedGuard]},
 
   { path: 'listProvider', component: ListProviderComponent, canActivate: [AdminGuard]},
   { path: 'dashboardAdmin', component: DashboardAdminComponent, canActivate: [AdminGuard]},
+  { path: 'purchaseOrders', component: PurchaseOrdersComponent, canActivate: [AdminGuard]},  
 
 ];
 
