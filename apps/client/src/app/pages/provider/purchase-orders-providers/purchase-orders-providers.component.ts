@@ -7,18 +7,19 @@ import { TrpcService } from '../../../trpc.service';
 import { CommonModule } from '@angular/common';
 import { ComponentsModule } from '../../../components/components.module';
 import { UserService } from '../../../lib/user/user.service';
+import { z } from 'zod';
 
 @Component({
   selector: 'app-purchase-orders-providers',
   imports: [
     ComponentsModule,
-    CommonModule    
+    CommonModule
   ],
   templateUrl: './purchase-orders-providers.component.html'
 })
 export class PurchaseOrdersProvidersComponent implements OnInit {
 
-private trpc = inject(TrpcService);  
+  private trpc = inject(TrpcService);
 
   purchaseOrders: PurchaseOrder[] = [];
 
@@ -27,10 +28,34 @@ private trpc = inject(TrpcService);
   totalPages = 0;
   searching = true;
   timer: any;
+  received = false;
+  actuallyDate = new Date();
+  date = new Date(this.actuallyDate.getFullYear(), this.actuallyDate.getMonth(), 1);
+  actuallyYear = this.actuallyDate.getFullYear();
+
+  months = [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre"
+  ];
+
+  yearsRange: number[] = [];
 
   searchOrder = new FormGroup({
     name: new FormControl(''),
-  });  
+    receive: new FormControl('false'),
+    year: new FormControl(2000),
+    month: new FormControl(1)
+  });
 
   provider: Provider = {
     id: 0,
@@ -40,13 +65,27 @@ private trpc = inject(TrpcService);
   };
 
   constructor(private userService:  UserService){}
-  
+
   ngOnInit(){
+
+    for (let j = this.actuallyYear - 5; j <= this.actuallyYear; j++) {
+      this.yearsRange.push(j);
+    }
+
     this.getPurchaseOrders();
 
-    this.searchOrder.get('name')?.valueChanges.subscribe(data => {
+    this.searchOrder.valueChanges.subscribe(data => {
+      this.received = this.searchOrder.value.receive?.toLowerCase() === "true";
+
+      const values = this.searchOrder.value;
+
+      if(values.month && values.year){
+        this.date = new Date (values.year, values.month, 1);
+      }
+
       this.setTimer();
     });
+
   }
 
   async getProvider(){
@@ -56,8 +95,6 @@ private trpc = inject(TrpcService);
 
       if(data.validSession && data.provider){
         this.provider = data.provider;
-
-        console.log(this.provider.id_sae);
       }
 
     } catch (error) {
@@ -66,12 +103,12 @@ private trpc = inject(TrpcService);
   }
 
   requestOrders(){
-    const data = this.searchOrder.value;    
+    const data = this.searchOrder.value;
 
     if(data.name){
       this.sendOrderRequest(data.name);
     }else{
-      this.getPurchaseOrders();      
+      this.getPurchaseOrders();
     }
   }
 
@@ -81,60 +118,83 @@ private trpc = inject(TrpcService);
     }
 
     this.timer = setTimeout(async () => {
-      this.searching = true;      
+      this.searching = true;
       const data = this.searchOrder.value;
       this.page = 1;
 
       if(data.name){
         this.sendOrderRequest(data.name);
       }else{
-        this.getPurchaseOrders();        
+        this.getPurchaseOrders();
       }
 
     }, 500);
   }
 
+  formatDate(fechaStr: string | null){
+
+    if(fechaStr != null){
+      const date = new Date(fechaStr);
+
+      return date.toLocaleString('es-ES', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+      });
+    }else{
+      return null;
+    }
+
+  }
+
   async sendOrderRequest(name: string){
     try {
-      if(this.provider.id_sae){
+      if(this.provider.id_sae && this.date){
 
         const request = await this.trpc.client.procedures.searchPurchaseOrderFromProvider.mutate({
           customerKey: this.provider.id_sae,
           name: name,
           page: this.page,
-          pageSize: this.pageSize
+          pageSize: this.pageSize,
+          received: this.received,
+          date: this.date.getTime()
         });
 
-        if(request.accomplished){      
+        if(request.accomplished){
           this.purchaseOrders = request.orders;
+
+          this.purchaseOrders = this.purchaseOrders.map(order => ({
+            ...order,
+            FECHA_PAG: this.formatDate(order.FECHA_PAG),
+            FECHA_REC: this.formatDate(order.FECHA_REC)
+          }));
+
           this.totalPages = request.totalPages;
           this.searching = false;
-          console.log(request.orders);
-        }        
-      } 
+        }
+      }
     } catch (error) {
       console.log(error);
-    }    
+    }
   }
 
   async getPurchaseOrders(){
     try {
       await this.getProvider();
 
-      if(this.provider.id_sae){
+      if(this.provider.id_sae && this.date){
         this.searching = true;
         this.purchaseOrders = [];
-
-        console.log("Empieza");
 
         const request = await this.trpc.client.procedures.getPurchaseOrdersFromProvider.query({
           customerKey: this.provider.id_sae,
           page: this.page,
-          pageSize: this.pageSize
+          pageSize: this.pageSize,
+          received: this.received,
+          date: this.date.getTime()
         });
-
-        console.log("Termina");
-        console.log(request.accomplished);
 
         this.searching = false;
 
@@ -142,11 +202,14 @@ private trpc = inject(TrpcService);
           this.purchaseOrders = request.orders;
           this.totalPages = request.totalPages;
 
-          console.log("Ordenes");
-          console.log(request.orders);
+          this.purchaseOrders = this.purchaseOrders.map(order => ({
+            ...order,
+            FECHA_PAG: this.formatDate(order.FECHA_PAG),
+            FECHA_REC: this.formatDate(order.FECHA_REC)
+          }));
         }
 
-        return request.orders;        
+        return request.orders;
       }
 
     } catch (error) {
@@ -165,7 +228,7 @@ private trpc = inject(TrpcService);
           confirmButtonText: 'Entendido',
           text: "Algo ha salido mal."
         });
-      }      
+      }
 
       return error;
     }

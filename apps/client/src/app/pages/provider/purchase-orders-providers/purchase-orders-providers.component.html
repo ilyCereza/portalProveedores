@@ -14,6 +14,32 @@
 
             <form [formGroup]="searchOrder" class="flex justify-center flex-wrap w-full p-5 gap-5 m-0">
                 <input type="text" placeholder="Buscar" class="input m-5 mt-0" formControlName="name" />
+
+
+                <label for="f">
+                    No recibidas
+                    <input class="radio" type="radio" name="receive" id="f" value="false" checked formControlName="receive">                    
+                </label>
+
+
+                <label for="t">
+                    Recibidas
+                    <input class="radio" type="radio" name="receive" id="t" value="true"  formControlName="receive">
+                </label>
+
+                <div class="w-full flex flex-wrap gap-3 justify-center">
+                    <select class="select">
+                        <option disabled selected [value]="this.date.getMonth">Selecciona un mes</option>
+                        <option *ngFor="let month of months; let i = index" [value]="i">{{month}}</option>
+                    </select>
+
+                    <select class="select">
+                        <option disabled selected [value]="this.actuallyYear">Selecciona un año</option>
+                        <option *ngFor="let year of yearsRange; let i = index" [value]="year">
+                        {{ year }}
+                        </option>
+                    </select>
+                </div>
             </form>
 
             <div class="flex flex-wrap w-full md:w-5/12 gap-5 justify-center">
@@ -36,8 +62,9 @@
                             <p class="w-full text-center">Menu</p>
                         </th> -->
                         <th class="w-1/12"></th>
-                        <th class="w-5/12 p-2">CVE_DOC</th>
-                        <th class="w-6/12">Referencia</th>
+                        <th class="w-4/12 p-2">Clave</th>
+                        <th class="w-4/12">Fecha pago</th>
+                        <th class="w-3/12">Total</th>                        
                     </tr>
                 </thead>
 
@@ -59,10 +86,18 @@
                             </label>
                         </td>
 
+                        <td class="p-0 m-0 overflow-hidden">
+                            <label [for]="'request' + i" class="">                            
+                                <p class="truncate w-full p-3">
+                                    {{order.CVE_DOC}}    
+                                </p>
+                            </label>
+                        </td>
+
                         <td class="p-0 m-0 w-fit">
                             <label [for]="'request' + i" class="">
                                 <p class="truncate w-full p-3">
-                                    {{order.CVE_DOC}}
+                                    {{order.FECHA_PAG}}
                                 </p>
                             </label>
                         </td>
@@ -70,11 +105,10 @@
                         <td class="p-0 m-0 overflow-hidden">
                             <label [for]="'request' + i" class="">                            
                                 <p class="truncate w-full p-3">
-                                    {{order.SU_REFER}}    
+                                    {{order.CAN_TOT}}    
                                 </p>
                             </label>
-                        </td>                    
-
+                        </td>                        
             
                         
                         <!-- <td>
@@ -87,35 +121,73 @@
                         
                         <input type="checkbox" [id]="'request' + i" class="modal-toggle" />
                         <div class="modal" role="dialog">
-                            <div class="modal-box  flex flex-wrap gap-5">
-                                <app-title class="w-full text-center">Solicitud {{i + 1}}</app-title>
+                            <div class="modal-box flex flex-wrap justify-center overflow-y-hidden gap-2 p-0">
+                                <div class="bg-primary text-primary-content w-full p-3">
+                                    <p class="w-full text-center font-semibold">Orden: {{order.CVE_DOC}}</p>                                    
+                                </div>
 
-                                <div class="list w-full lg:w-fit">
-                                    <app-subtitle class="font-bold">Datos</app-subtitle>
+                                <div class="w-full flex flex-wrap p-3 gap-3 lg:p-10">
+                                    <div class="w-full lg:w-1/2">
+                                        <p class="opacity-50 font-bold">FECHA DE PAGO</p>
+                                        <p class="font-semibold text-lg">{{order.FECHA_PAG}}</p>
+                                    </div>
 
-                                    <app-text>
-                                        CVE_DOC: {{order.CVE_DOC}}
-                                        <br>
-                                        CVE_CLPV: {{order.CVE_CLPV}}
-                                        <br>
-                                        Estatus: {{order.STATUS}}
-                                        <br>
-                                        Referencia: {{order.SU_REFER}}
-                                        <br>
-                                        Cantidad total: {{order.CAN_TOT}}
-                                        <br>
-                                        Fecha: {{order.FECHA_DOC}}
-                                    </app-text>
+                                    <div class="w-full lg:w-1/2" *ngIf="order.FECHA_REC">
+                                        <p class="opacity-50 font-bold">FECHA DE RECEPCION</p>
+                                        <p class="font-semibold text-lg">{{order.FECHA_REC}}</p>
+                                    </div>                                    
+                                </div>
+
+                                <div class="list w-full p-3 lg:p-10">
+
+                                    <div class="overflow-x-auto rounded-md h-fit">
+                                        <table class="table table-zebra table-pin-rows w-full">
+
+                                            <thead class="w-full">
+                                                <tr class="bg-secondary text-secondary-content text-center w-full rounded-xl">
+                                                    <!-- <th class="m-0 p-0 px-2 ">
+                                                        <p class="w-full text-center">Menu</p>
+                                                    </th> -->
+                                                    <!-- <th class="w-1/12"></th> -->
+                                                    <th class="w-6/12 p-1">Producto</th>
+                                                    <th class="w-1/12 p-0.5">Cantidad</th>
+                                                    <th class="w-1/12 p-0.5">Costo</th>
+                                                    <th class="w-1/12 p-0.5">Subtotal</th>                        
+                                                </tr>
+                                            </thead>
+
+                                            <tbody class="w-full">
+                                                <tr *ngFor="let product of order.Products">
+                                                    <td>
+                                                        {{product.DESCR}}
+                                                    </td>
+
+                                                    <td>
+                                                        {{product.CANT}}
+                                                    </td>
+
+                                                    <td class="">
+                                                        <p class="truncate">{{product.COST}}</p>
+                                                    </td>
+
+                                                    <td>
+                                                        {{product.CANT * product.COST}}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+
+                                        </table>
+                        
+                                    </div>      
+                                    
+                                    <div class="w-full flex mt-3 bg-base-200 rounded-md overflow-hidden">
+                                        <p class="p-1 w-1/4 bg-secondary text-secondary-content text-center font-bold">Total:</p>
+                                        <p class="p-1 w-full text-end">{{order.CAN_TOT}}</p>                                                
+                                    </div>                                    
                                 </div>
                                 
-                                <div class="flex flex-wrap justify-center gap-5 w-full">
-                                    <!-- <app-button (click)="approveProvider(provider.email)">Aprobar verificacion</app-button> -->
-                                    <!-- <button class="btn btn-active btn-primary text-primary-content w-full lg:w-fit" (click)="approveProvider(provider.email)">Aprobar verificacion</button> -->
-                                    <!-- <button class="btn btn-active btn-secondary text-secondary-content w-full lg:w-fit" (click)="deleteProvider(provider.email)">Eliminar solicitud</button> -->
-                                </div>
-                                
-                                <div class="modal-action">
-                                <label [for]="'request' + i" class="btn">Cerrar</label>
+                                <div class="modal-action p-3">
+                                    <label [for]="'request' + i" class="btn">Cerrar</label>
                                 </div>
                             </div>
                         </div>

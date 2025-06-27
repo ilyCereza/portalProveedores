@@ -19,14 +19,25 @@ export interface User{
 }
 
 export interface PurchaseOrder{
-  CVE_DOC: string,
   CVE_CLPV: string,
+  CVE_DOC: string,
+  FECHA_PAG: string | null,
+  FECHA_REC: string | null,
   STATUS: string,
   SU_REFER: string,
   CAN_TOT: number,
-  FECHA_DOC: string
+  NUM_PAR: number,
+  CVE_ART: string,
+  CANT: number,
+  DESCR: string,
+  Products: Product[] | null
 }
 
+export interface Product{
+  CANT: number,
+  COST: number,
+  DESCR: string
+}
 
 // export interface ProviderSae {
 //   CLAVE: string;
